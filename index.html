@@ -9576,6 +9576,7 @@ async function mOcultoMuda(){
 function mPrefMuda(k, v){
   if (k === 'oculto') return mOcultoMuda();
   if (k === 'festas') return fsPrefMuda();
+  if (k === 'festaTrovao') return fsTrovaoMuda();
   if (k === 'festaRaio') return fsRaioMuda();
   if (k === 'festaVer') return fsPrevia(v);
   if (k === 'touca') return mToucaMuda();
@@ -13767,12 +13768,63 @@ function fsMotor(palco, id, op){
 // um pulso (sobe 80 ms, segura 120, desce 500) que inverte as cores: camada branca em "difference"; criada e tirada a cada vez
 function fsRaio(em){ FS.raioEm = Date.now(); const a = document.createElement('div'), b = document.createElement('div'); a.className = 'fs-raio'; b.className = 'fs-raio-d'; a.setAttribute('aria-hidden', 'true'); b.setAttribute('aria-hidden', 'true');
   b.innerHTML = `<svg viewBox="0 0 90 190" style="left:${fsAl(12, 74).toFixed(1)}%" focusable="false"><path d="M52 0L20 78L42 76L14 132L34 129L22 186L72 104L48 107L78 56L52 58L74 0Z"/></svg>`; em.appendChild(a); em.appendChild(b);
-  const tira = () => { clearTimeout(tm); a.remove(); b.remove(); }, tm = setTimeout(tira, 760); return tira; }
+  const limpa = () => { clearTimeout(tm); a.remove(); b.remove(); }, tm = setTimeout(limpa, 760);   // o clarão acaba sozinho; o som continua
+  let corta = null; const tv = setTimeout(() => { corta = fsTrovaoToca(); }, FS_TROVAO_ATRASO);   // o trovão chega depois do clarão
+  const calaSom = () => { clearTimeout(tv); if (corta){ corta(); corta = null; } }; FS.calaSom = calaSom;
+  return () => { calaSom(); limpa(); }; }
+
+/* ---------- trovão (som original, no espírito dos jogos de 16 bits; feito na hora com Web Audio, sem arquivo) ---------- */
+const FS_TROVAO_ATRASO = 350, FS_TROVAO_VOL = .19;   // VOL acerta o pico perto de 0,18
+// um buffer só, reaproveitado: ruído "de videogame" (valor repetido a ~8 kHz, em degraus de 5 bits)
+function fsRuido(ac){ const sr = ac.sampleRate; if (FS.ruido && FS.ruido.sampleRate === sr) return FS.ruido;
+  const buf = ac.createBuffer(1, Math.round(sr * 3), sr), d = buf.getChannelData(0), R = fsSorte(1031), passo = sr / 8000;
+  for (let i = 0, k = -1, v = 0; i < d.length; i++){ const j = Math.floor(i / passo); if (j !== k){ k = j; v = (Math.floor(R() * 32) - 15.5) / 15.5; } d[i] = v; }
+  return FS.ruido = buf; }
+// toca um trovão de ~2,5 s e devolve a função que corta em 80 ms
+function fsTrovao(ac){
+  const t = ac.currentTime + .01, buf = fsRuido(ac), fontes = [];
+  const ganho = v => { const g = ac.createGain(); g.gain.value = v; return g; };
+  const filtro = (tipo, f, q) => { const b = ac.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; return b; };
+  const liga = (...n) => { for (let i = 1; i < n.length; i++) n[i - 1].connect(n[i]); };
+  // pontos = [[segundos, volume], …]
+  const curva = (p, pontos) => { p.setValueAtTime(0, t); pontos.forEach(x => p.linearRampToValueAtTime(x[1], t + x[0])); };
+  const ruido = (ini, dur) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.start(t, ini); s.stop(t + dur); fontes.push(s); return s; };
+  const mistura = ganho(1), comp = ac.createDynamicsCompressor(), vol = ganho(FS_TROVAO_VOL), corte = ganho(1);
+  comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
+  liga(mistura, comp, vol, corte, ac.destination);
+  const seco = ganho(1); seco.connect(mistura);
+  // estalo (~80 ms)
+  const estalo = ganho(0); curva(estalo.gain, [[.003, 1.7], [.02, .8], [.035, 1.35], [.08, 0]]); liga(ruido(0, .1), filtro('highpass', 600), estalo, seco);
+  // ronco que ondula: o grave fecha de 900 para 120 Hz; o "corpo" (~300 Hz) é o que o alto-falante do celular consegue tocar
+  const onda = [[.06, .65], [.26, .2], [.46, .6], [.7, .17], [.94, .46], [1.18, .13], [1.42, .3], [1.68, .08], [1.85, 0]];
+  const grave = filtro('lowpass', 900), eg = ganho(0); grave.frequency.setValueAtTime(900, t); grave.frequency.exponentialRampToValueAtTime(120, t + 1.8);
+  curva(eg.gain, onda); liga(ruido(.4, 1.9), grave, eg, seco);
+  const ec = ganho(0); curva(ec.gain, onda.map(x => [x[0], x[1] * .75])); liga(ruido(1.3, 1.9), filtro('bandpass', 320, .8), ec, seco);
+  // 3 ecos, cada vez mais fracos e abafados: [atraso, volume, corte]
+  [[.23, .45, 1400], [.47, .26, 900], [.74, .15, 600]].forEach(e => { const d = ac.createDelay(1); d.delayTime.value = e[0]; liga(seco, d, filtro('lowpass', e[2]), ganho(e[1]), mistura); });
+  vol.gain.setValueAtTime(FS_TROVAO_VOL, t + 2.05); vol.gain.linearRampToValueAtTime(0, t + 2.6);   // o fim some aos poucos
+  // uma fonte muda marca o fim (depois dos ecos) para desligar tudo
+  const fim = ac.createBufferSource(); fim.buffer = buf; fim.loop = true; liga(fim, ganho(0), corte); fim.start(t); fim.stop(t + 2.65); fontes.push(fim);
+  fim.onended = () => { try { corte.disconnect(); } catch(e){} };
+  let cortado = false;
+  return () => { if (cortado) return; cortado = true; try { const n = ac.currentTime; corte.gain.setValueAtTime(1, n); corte.gain.linearRampToValueAtTime(0, n + .08); fontes.forEach(s => s.stop(n + .09)); } catch(e){} };
+}
+// o som só sai com tudo ligado: a chave do trovão, a dos relâmpagos, o som do app e sem "reduzir movimento"
+function fsTrovaoPode(){ try { if (!fsTrovaoLigado() || !fsRaioLigado() || fsReduz()) return false;
+  return typeof efxSomLigado === 'function' ? efxSomLigado() : localStorage.getItem('ldm_cel_som') !== '0'; } catch(e){ return false; } }
+// o navegador só libera áudio num toque: cria ou retoma o mesmo contexto dos outros sons do app (CEL.ac)
+function fsSomLibera(){ try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC || typeof CEL === 'undefined' || !fsTrovaoPode()) return;
+  if (!CEL.ac || CEL.ac.state === 'closed') CEL.ac = new AC();
+  if (CEL.ac.state !== 'running' && CEL.ac.resume){ const p = CEL.ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch(e){} }
+// na hora do trovão: se o áudio não estiver liberado, não toca (nem guarda para depois)
+function fsTrovaoToca(){ try { if (!fsTrovaoPode() || document.hidden || fsParado()) return null;
+  const ac = typeof CEL !== 'undefined' && CEL.ac; return ac && ac.state === 'running' ? fsTrovao(ac) : null; } catch(e){ return null; } }
 
 /* ---------- ligação com o app ---------- */
-const FS = { id:'', motor:null, figEm:0, raioEm:0, obsG:null, pagerG:null, previa:'', previaTm:0, pedido:0, t0:0, choveu:{}, obsPg:null, ro:null, vistos:new Set(), pager:null, ligado:false, diaTm:0 };
+const FS = { id:'', motor:null, figEm:0, raioEm:0, obsG:null, pagerG:null, previa:'', previaTm:0, ruido:null, calaSom:null, pedido:0, t0:0, choveu:{}, obsPg:null, ro:null, vistos:new Set(), pager:null, ligado:false, diaTm:0 };
 const fsLigado = () => { try { return typeof mPref !== 'function' || mPref().festas !== false; } catch(e){ return true; } };
 const fsRaioLigado = () => { try { return typeof mPref !== 'function' || mPref().festaRaio !== false; } catch(e){ return true; } };
+const fsTrovaoLigado = () => { try { return typeof mPref !== 'function' || mPref().festaTrovao !== false; } catch(e){ return true; } };
 const fsApp = () => { const b = document.getElementById('appM'); return b && !b.hidden && document.getElementById('mPager') ? b : null; };
 const fsParado = () => document.hidden || ['mPop', 'mMenu', 'mConq', 'm5s'].some(k => document.getElementById(k));
 const fsAgora = () => FS.previa || (fsLigado() ? fsQual(fsHoje()) : '');
@@ -13815,24 +13867,29 @@ function fsInicia(){
     .observe(box, { childList:true, attributes:true, attributeFilter:['hidden', 'data-fonte'] });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) fsViraDia(); fsAtualiza(); });
   window.addEventListener('pageshow', () => fsAtualiza()); window.addEventListener('resize', () => { fsAtualiza(); if (FS.id === 'neve') fsNevePede(); });
+  ['pointerup', 'click', 'keydown'].forEach(n => document.addEventListener(n, () => { if (FS.id === 'halloween') fsSomLibera(); }, true));   // o trovão precisa de um toque antes
   fsViraDia(); fsAtualiza();
 }
 /* ---------- Meu perfil ---------- */
 // a chave e, só para o Mestre (fora do teste de perfil), a lista "Ver um efeito"; chave = a função do menu.js que monta uma chave
 function fsLinhaPerfil(chave){
   let h = chave('festas', fsLigado(), 'Efeitos de datas especiais', 'Neve, fogos e datas comemorativas na tela') +
-    chave('festaRaio', fsRaioLigado(), 'Relâmpagos do Halloween', 'Piscam a tela inteira de vez em quando. Desligue se incomodar');
+    chave('festaRaio', fsRaioLigado(), 'Relâmpagos do Halloween', 'Piscam a tela inteira de vez em quando. Desligue se incomodar') +
+    chave('festaTrovao', fsTrovaoLigado(), 'Som do trovão', 'No Halloween toca sozinho, junto dos relâmpagos');
   if (S.sessao && S.sessao.perfil === 'mestre' && !S.simulando) h += `<span class="m-meu-lb">Ver um efeito</span><div class="fs-ver">${Object.keys(FS_NOMES).map(k => `<button type="button" class="m-btn2 press" data-acao="pref" data-pref="festaVer" data-v="${k}">${FS_NOMES[k]}</button>`).join('')}</div>` +
     `<span class="m-sub">Mostra por 30 segundos, só para você.${FS_ANIV_LDM ? '' : ' O aniversário LDM ainda está sem data: por enquanto só aparece aqui.'}</span>`;
   return h;
 }
 function fsPrefMuda(){ const v = !fsLigado(); mPrefGrava(p => { p.festas = v; }); if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true); fsAtualiza(); }
 // só o relâmpago (o resto do Halloween continua)
-function fsRaioMuda(){ const v = !fsRaioLigado(); mPrefGrava(p => { p.festaRaio = v; }); if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true); }
+function fsRaioMuda(){ const v = !fsRaioLigado(); mPrefGrava(p => { p.festaRaio = v; }); if (!v && FS.calaSom) FS.calaSom(); if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true); }
+// só o som do trovão
+function fsTrovaoMuda(){ const v = !fsTrovaoLigado(); mPrefGrava(p => { p.festaTrovao = v; }); if (!v && FS.calaSom) FS.calaSom(); if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true); }
 // mostra um efeito por 30 s sem gravar nada
 function fsPrevia(id){
   if (!FS_NOMES[id]) return false;
   clearTimeout(FS.previaTm); if (FS.motor){ FS.motor.parar(); FS.motor = null; } if (FS.id === 'neve') fsNeveTira(); if (FS.id === 'pais') fsGravataTira(); FS.id = '';
+  if (id === 'halloween') fsSomLibera();   // o toque em "Ver um efeito" libera o áudio
   FS.previa = id; if (typeof celPopFecha === 'function') celPopFecha(); if (typeof celMenuFecha === 'function' && document.getElementById('mMenu')) celMenuFecha();
   fsAtualiza(); FS.previaTm = setTimeout(() => { FS.previa = ''; fsAtualiza(); }, 30000);
   if (typeof mToast === 'function') mToast(fsReduz() && id !== 'neve' ? 'O aparelho está com "reduzir movimento" ligado: este efeito não aparece.' : 'Prévia: ' + FS_NOMES[id] + ', por 30 segundos.', true);
