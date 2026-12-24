@@ -1672,6 +1672,11 @@ button,select,input{font-family:inherit;}
 /* Vestiário (Fase 128): o personagem vestido, mecânico/mecânica e os estágios E1–E5 */
 .m-vest-palco{display:flex;justify-content:center;height:230px;border-radius:16px;background:radial-gradient(ellipse 70% 40% at 50% 88%,rgba(254,80,0,.22),transparent 70%),var(--inset);margin-bottom:10px;}
 .m-vest-esq{display:block;width:180px;height:230px;}
+.m-perfil-av{margin-bottom:0;flex:0 0 auto;}
+.m-perfil-av > span{display:block;width:180px;height:230px;}
+.m-meu-ars{margin-bottom:8px;}
+.m-meu-ars em{padding:2px 9px;border-radius:999px;background:#FFFFFF;color:#001A72;font-style:normal;font-size:12px;line-height:16px;font-weight:800;}
+.m-meu-touca{margin-bottom:8px;}
 .m-vest-gs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
 .m-vest-g{padding:9px 8px;border:2px solid var(--bd);border-bottom-width:4px;border-radius:12px;background:var(--inset);font-weight:900;font-size:14px;color:var(--tx);cursor:pointer;}
 .m-vest-g.on{border-color:#FE5000;background:color-mix(in srgb,#FE5000 18%,var(--inset));}
@@ -1843,6 +1848,7 @@ body:has(#appM[hidden]) .m-instalar{bottom:calc(14px + env(safe-area-inset-botto
 .efx-rec-esq{position:relative;z-index:3;display:block;width:150px;height:190px;animation:efxSobe .45s ease-out calc(var(--tremor) + .8s) both;}
 .efx-rec-bts{position:relative;z-index:4;display:flex;gap:10px;justify-content:center;animation:efxSobe .4s ease-out calc(var(--tremor) + 1s) both;}
 .efx-rec-bts .m-btn,.efx-rec-bts .m-btn2{min-width:132px;}
+.efx-rec-bts .m-btn2{background:#1D1F2A;border-color:#4A4E61;box-shadow:0 3px 0 #0E0F15;color:#fff;}   /* fundo escuro sempre: no tema claro a letra sumia */
 .efx-ceu{z-index:1;}
 /* transições */
 .efx-trans{padding:0;background:transparent;}
@@ -2208,6 +2214,10 @@ body:has(#appM[hidden]) .m-instalar{bottom:calc(14px + env(safe-area-inset-botto
 .efx-tela.ars-tela .ars-em-breve,.efx-tela.ars-tela .ars-hist p{color:var(--tx3);font-size:12.5px;line-height:17px;}
 .ars-slots.um .ars-slot{align-items:center;}
 @media (prefers-reduced-motion:reduce){ .ars *{animation:none !important;} }
+/* Touca de Natal (Bruno, 24/12/2026, Fase 161): a ponta com o pompom balança de leve, presa na dobra */
+.esq-touca-ponta{transform-origin:0 0;animation:toucaBalanca 1.7s ease-in-out infinite alternate;}
+@keyframes toucaBalanca{from{transform:rotate(-3deg);} to{transform:rotate(5deg);}}
+@media (prefers-reduced-motion:reduce){ .esq-touca-ponta{animation:none;} }
 /* ---------- FOLGAS (Fase 131, 11/12/2026): pedir no Meu perfil, status, calendário e a equipe do Mestre ---------- */
 .fg-card .m-btn{margin-top:2px;}
 .fg-lista{display:flex;flex-direction:column;gap:8px;}
@@ -2356,6 +2366,30 @@ body:has(#appM[hidden]) .m-instalar{bottom:calc(14px + env(safe-area-inset-botto
   .prc.prc-pronto .prc-in{color:inherit;caret-color:auto;background:#fff;border-color:var(--linha);}
   .lg-box.prc label.lg-lembrar{margin-top:14px;}
 }
+/* ---------- EFEITOS DE DATAS ESPECIAIS (Fase 161, 24/12/2026): ver site/festas.js ---------- */
+/* a tela dos efeitos fica sobre as páginas e atrás do balão (35), das janelas (40), da ajuda (45) e do ☰; o toque passa direto */
+.fs-tela{position:absolute;z-index:4;pointer-events:none;display:block;}
+/* neve nos cards: camada por página, rola junto e não ocupa lugar */
+.m-pg-in.fs-com{position:relative;}
+.m-pg-in > .fs-neve,.fs-lab-pg > .fs-neve{position:absolute;left:0;top:0;width:100%;height:0;max-width:none;margin:0;padding:0;pointer-events:none;z-index:1;zoom:1 !important;}
+.fs-neve svg{position:absolute;display:block;overflow:visible;pointer-events:none;}
+.fs-neve .fs-ct{fill:none;stroke:rgba(10,14,34,.38);stroke-width:1.6;stroke-linejoin:round;}
+.fs-neve .fs-som{fill:#C9DCF6;} .fs-neve .fs-br{fill:#FFFFFF;} .fs-neve .fs-pt{fill:#FFFFFF;opacity:.95;}
+#appM[data-tema="claro"] .fs-neve .fs-ct{stroke:#86A6DC;stroke-width:1.8;}
+#appM[data-tema="claro"] .fs-neve .fs-som{fill:#BDD3F4;} #appM[data-tema="claro"] .fs-neve .fs-br{fill:#F3F8FF;} #appM[data-tema="claro"] .fs-neve .fs-pt{fill:#5E8AD8;}
+/* cresce em 20 s, só com transform (o atraso negativo continua de onde estava quando a tela é refeita) */
+.fs-neve .fs-monte{transform-origin:0 0;}
+.fs-neve.cresce .fs-monte{animation:fsCresce 20s cubic-bezier(.3,.1,.4,1) both;animation-delay:var(--fs-d,0s);}
+.fs-neve.cresce .fs-crosta{animation:fsChega 5s ease-out both;animation-delay:var(--fs-d,0s);}
+@keyframes fsCresce{0%{transform:scaleY(0);}100%{transform:scaleY(1);}}
+@keyframes fsChega{0%{opacity:0;}100%{opacity:1;}}
+/* Meu perfil: lista "Ver um efeito" (só o Mestre) */
+.fs-ver{display:flex;flex-wrap:wrap;gap:8px;}
+.fs-ver .m-btn2{flex:1 1 30%;min-width:92px;}
+/* demonstração no laboratório */
+#appM .efx-tela.fs-lab{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:none;display:block;}
+.fs-lab-pg{position:absolute;left:50%;top:18%;width:min(360px,86%);transform:translateX(-50%);display:flex;flex-direction:column;gap:22px;}
+@media (prefers-reduced-motion:reduce){ .fs-neve.cresce .fs-monte,.fs-neve.cresce .fs-crosta{animation:none;} .fs-tela{display:none;} }
 /*CEL-CSS-FIM*/
 </style>
 </head>
@@ -5922,7 +5956,7 @@ function mEhEu(nome){
 }
 // atributos para o próprio nome abrir o Meu perfil em qualquer lugar (Bruno, 11/12/2026: "em qualquer lugar que o nome dele tiver")
 const mEuAttr = () => 'data-acao="meuPerfil" data-eu="1" role="button" tabindex="0" aria-label="Abrir o Meu perfil"';
-function celPerfil(pid, nomeAlt){
+function celPerfil(pid, nomeAlt, uid){
   const P = mPessoas(); let p = P[pid];
   if (!p && nomeAlt){ const x = mPessoaPorNome(nomeAlt); if (x){ pid = x.pid; p = x.p; } }
   if (!p && pid === 'eu' && S.eu) p = S.eu;
@@ -5936,6 +5970,8 @@ function celPerfil(pid, nomeAlt){
   let h = `<div class="m-ola m-perfil-ola${ne ? ' eletr n' + ne : ''}"><span class="m-av" data-foto="${eu && !S.simulando ? '__eu__' : esc(nome)}" style="background:${eu ? '#FE5000' : '#33488E'};box-shadow:0 4px 0 ${eu ? '#C83812' : '#1A3180'}">${mAvEletr(iniciais(nome), ne)}</span>` +
     `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><h1 class="m-ola-nome">${mNomeEl(nome, ne)}${nome === mCampeao() ? icDiamante(24) : ''}${pos ? icMedPodio(pos, 20) : ''}</h1>` +
     `<span>${esc(rotC)}${ne ? ` · <b class="m-el-tag">${icZap(14)}${M_RAIO_NOME[ne]}</b>` : ''}${pos ? ` · ${pos}º na liga agora` : ''}</span></div></div>`;
+  // o personagem da pessoa logo abaixo do nome; as informações vêm depois (Fase 161). Oculto: só o Mestre vê.
+  if (typeof mAvPalco === 'function' && (!p.oc || (typeof eqEhMestre === 'function' && eqEhMestre()))) h += mAvPalco(uid, nome);
   if (typeof mecCard === 'function') h += mecCard(nome, false);   // mecânico da liga (Fase 111)
   if (!st || !st.contagens) h += `<div class="m-vazio">Sem contagens neste ciclo.</div>`;
   else {
@@ -5955,6 +5991,7 @@ function celPerfil(pid, nomeAlt){
   celPop(`<div class="m-pop-tt m-pop-pessoa m-perfil-tit"><span>${icm('users', 'currentColor', 15)} Perfil</span><b>Perfil de ${esc(mPrimeiro(nome))}</b></div>`, h, 'Perfil de ' + nome);
   const pp = $('mPop'); if (pp) pp.classList.add('m-perfil');
   if (typeof mecLiga === 'function') mecLiga();
+  if (typeof esqLigaArs === 'function') esqLigaArs(pp);
 }
 // estante de conquistas de qualquer pessoa: os quadros de veludo por grupo, menores, sem os selos de "nova".
 // Tocar numa medalha abre o que ela vale (Bruno, 19/11/2026: "deixe o usuário clicar nas medalhas para saber a que se referem")
@@ -8649,7 +8686,7 @@ const T5S_SONS = {trovao:'data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF
    - Cada pessoa prova quem é com seg = SHA-256('ldm-sb|' + os bits do PBKDF2 da senha dela): a mesma conta do login,
      feita uma vez só. O banco guarda só o SHA-256 do seg. Nenhuma senha, token ou chave secreta fica neste arquivo.
    - As tabelas ficam fechadas (RLS sem políticas); só as funções ldm_* (Supabase\supabase_setup.sql) mexem nelas. */
-const SB = { on:false, url:'', chave:'', uid:'', seg:'', k:null, fotos:{}, fotosN:{}, fotosPid:{}, mecN:{}, mestre:null };
+const SB = { on:false, url:'', chave:'', uid:'', seg:'', k:null, fotos:{}, fotosN:{}, fotosPid:{}, mecN:{}, mestre:null, fotosOk:false, fotosRuim:false, fotosEm:0, fila:null };
 function sbCabec(){ const h = { 'Content-Type':'application/json', apikey: SB.chave }; if (/^eyJ/.test(SB.chave)) h.Authorization = 'Bearer ' + SB.chave; return h; }
 async function sbRpc(fn, args){
   const r = await fetch(SB.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers: sbCabec(), body: JSON.stringify(args || {}), cache:'no-store' });
@@ -8672,12 +8709,13 @@ async function sbOcultoGravar(v){ if (!SB.on) return false; try { return (await 
 const sbNorm = n => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 // liga depois do login (não segura a abertura do app). bits = saída do PBKDF2 da senha (a mesma que abriu a entrada).
 async function sbIniciar(uid, bits){
+  if (typeof toucaInicio === 'function') setTimeout(toucaInicio, 0);   // touca de Natal (Fase 161): espera o S.sbPronto; vale também sem o banco
   const c = S.agg && S.agg.sb;
   if (!c || !c.url || !c.chave || !c.k || !cr || typeof fetch !== 'function') return false;
   try {
     const pre = enc.encode('ldm-sb|'), buf = new Uint8Array(pre.length + bits.length); buf.set(pre); buf.set(bits, pre.length);
     Object.assign(SB, { url:c.url, chave:c.chave, uid, seg: hex(await cr.digest('SHA-256', buf)), k: await cr.importKey('raw', b64u8(c.k), 'AES-GCM', false, ['encrypt', 'decrypt']) });
-    buf.fill(0); SB.on = true;
+    buf.fill(0); SB.on = true; SB.fotosOk = false;
     const ap = $('appM'); if (ap) ap.classList.add('sb-on');
   } catch(e){ SB.on = false; return false; }
   const fotos = sbFotosCarregar(), t5s = typeof t5sSincronizar === 'function' ? t5sSincronizar().catch(() => {}) : null;
@@ -8744,17 +8782,27 @@ async function sbT5sReceber(){
 }
 
 /* ---------- fotos ---------- */
-async function sbFotosCarregar(){
-  if (!SB.on) return;
+/* Fase 161: ler e gravar o registro da pessoa (foto, personagem, touca) é um de cada vez, na ordem. Cada gravação regrava o
+   registro inteiro; duas ao mesmo tempo, ou uma no meio de uma leitura, apagariam a foto com uma cópia velha.
+   SB.fotosOk = a última leitura terminou bem; SB.fotosRuim = o próprio registro existe, mas não deu para abrir. */
+function sbNaFila(fn){ const p = (SB.fila || Promise.resolve()).then(fn); SB.fila = p.catch(() => {}); return p; }
+async function sbFotosLer(){
+  SB.fotosOk = false;
   let lista = [];
-  try { lista = (await sbRpc('ldm_fotos', sbId())) || []; } catch(e){ return; }
-  const fotos = {};
+  try { lista = await sbRpc('ldm_fotos', sbId()); } catch(e){ return false; }
+  if (!Array.isArray(lista)) return false;
+  const fotos = {}; let ruim = false;
   // o registro pode ter só o personagem (mec: 'm' | 'f', Fase 120), sem foto
-  for (const f of lista){ const d = await sbDecifra(f.dados); if (!d) continue;
-    if (!/^data:image\/(jpeg|png|webp);base64,/.test(d.img || '')) delete d.img;
+  for (const f of lista){ const d = await sbDecifra(f.dados), meu = f.uid === SB.uid; if (!d){ if (meu) ruim = true; continue; }
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(d.img || '')){ if (meu && d.img) ruim = true; delete d.img; }
     if (d.mec !== 'f' && d.mec !== 'm') delete d.mec;
-    if (d.img || d.mec) fotos[f.uid] = d; }
-  SB.fotos = fotos; sbFotosIndice(); sbFotoObservar(); sbFotoAplicar();
+    if (d.img || d.mec || d.touca || d.av) fotos[f.uid] = d; }
+  SB.fotos = fotos; SB.fotosRuim = ruim; SB.fotosOk = true; SB.fotosEm = Date.now();
+  return true;
+}
+async function sbFotosCarregar(){
+  if (!SB.on || !(await sbNaFila(sbFotosLer))) return;
+  sbFotosIndice(); sbFotoObservar(); sbFotoAplicar();
   if (typeof mecGeneroAtualiza === 'function') mecGeneroAtualiza();   // cartões do mecânico já na tela ganham o personagem de cada um
   // foto que a pessoa pôs antes do banco ser ligado (só neste aparelho, Meu perfil): sobe agora, cifrada, e sai do aparelho
   const loc = typeof mFotoLocal === 'function' ? mFotoLocal() : '';
@@ -8816,37 +8864,56 @@ async function sbFotoSalvarUrl(url){
   if (!SB.on || S.simulando) throw new Error('Banco de dados desligado.');
   if (!/^data:image\/(jpeg|png|webp);base64,/.test(url || '')) throw new Error('Imagem inválida.');
   if (url.length > 260000) throw new Error('Foto grande demais.');
-  const d = sbRegistroEu({ img: url });
-  const ok = await sbRpc('ldm_foto_salvar', Object.assign(sbId(), { p_dados: await sbCifra(d) }));
-  if (!ok) throw new Error('O banco recusou a foto.');
-  SB.fotos[SB.uid] = d; sbFotosIndice(); sbFotoObservar(); sbFotoAplicar();
+  if (!await sbRegistroGrava(() => ({ img: url }))) throw new Error('O banco recusou a foto.');
+  sbFotosIndice(); sbFotoObservar(); sbFotoAplicar();
   return true;
 }
-// o registro da própria pessoa (foto e personagem juntos): mantém o que já havia e troca só o que veio
+// o registro da própria pessoa (foto, personagem, touca, av): mantém tudo o que já havia e troca só o que veio
 function sbRegistroEu(muda){
-  const ant = SB.fotos[SB.uid] || {}, d = { nome: (S.eu && S.eu.nome) || (S.sessao && S.sessao.nome) || '', pid: (S.sessao && S.sessao.pid) || null,
-    em: new Date().toISOString() };
-  if (ant.img) d.img = ant.img; if (ant.mec) d.mec = ant.mec; if (ant.mecE) d.mecE = ant.mecE;
+  const d = Object.assign({}, SB.fotos[SB.uid], { nome: (S.eu && S.eu.nome) || (S.sessao && S.sessao.nome) || '', pid: (S.sessao && S.sessao.pid) || null,
+    em: new Date().toISOString() });
   Object.keys(muda).forEach(k => { if (muda[k] == null) delete d[k]; else d[k] = muda[k]; });
   return d;
+}
+/* grava o registro inteiro, na fila. muda(o que já havia) → o que trocar (null = nada a gravar). Sem a leitura das fotos ter
+   dado certo, lê antes; se ainda assim não der, não grava (apagaria a foto, o personagem ou a touca). */
+function sbRegistroGrava(muda, auto){
+  return sbNaFila(async () => {
+    if (!SB.on || S.simulando) return false;
+    if (!SB.fotosOk && !(await sbFotosLer())) throw new Error('Não deu para falar com o banco agora. Tente de novo.');
+    if (auto && SB.fotosRuim) return false;
+    let m = muda(SB.fotos[SB.uid] || {}); if (!m) return true;
+    // gravação sem a pessoa mexer na foto: lê de novo se a cópia tem mais de 1 min (a foto pode ter mudado em outro aparelho)
+    if (auto && Date.now() - SB.fotosEm > 60000){ if (!(await sbFotosLer()) || SB.fotosRuim) return false; m = muda(SB.fotos[SB.uid] || {}); if (!m) return true; }
+    if (S.simulando) return false;
+    const d = sbRegistroEu(m), fica = !!(d.img || d.mec || d.touca || d.av);
+    // o app antigo joga fora o registro sem foto e sem personagem: o personagem vai sempre junto da touca e do av
+    if (fica && !d.mec && (d.touca || d.av)) d.mec = typeof mecGeneroEu === 'function' ? mecGeneroEu() : 'm';
+    const ok = await sbRpc('ldm_foto_salvar', Object.assign(sbId(), { p_dados: fica ? await sbCifra(d) : null }));
+    if (ok){ if (fica) SB.fotos[SB.uid] = d; else delete SB.fotos[SB.uid]; SB.fotosRuim = false; }
+    return !!ok;
+  });
+}
+// touca de Natal e av (site/touca.js, Fase 161): devolve true se gravou ou se não havia nada a gravar
+async function sbExtraSalvar(muda){
+  if (!SB.on || S.simulando) return false;
+  try { const ok = await sbRegistroGrava(muda, true); if (ok) sbFotosIndice(); return ok; } catch(e){ return false; }
 }
 async function sbFotoRemover(){
   if (!SB.on || S.simulando) return false;
   // com o personagem escolhido, regrava sem a foto (senão apaga o registro)
-  const d = sbRegistroEu({ img: null }), fica = !!d.mec;
-  const ok = await sbRpc('ldm_foto_salvar', Object.assign(sbId(), { p_dados: fica ? await sbCifra(d) : null }));
-  if (ok){ if (fica) SB.fotos[SB.uid] = d; else delete SB.fotos[SB.uid]; sbFotosIndice(); sbFotoAplicar(); }
-  return !!ok;
+  const ok = await sbRegistroGrava(() => ({ img: null }));
+  if (ok){ sbFotosIndice(); sbFotoAplicar(); }
+  return ok;
 }
 // mecânico ou mecânica (Fase 120): vai no mesmo registro cifrado da foto, que todos com login leem (a liga mostra o de cada um)
 // (Fase 128, Vestiário: e = o estágio escolhido, 1 a 5, junto)
 async function sbMecSalvar(g, e){
   if (!SB.on || S.simulando) return false;
   if (g !== 'm' && g !== 'f') return false;
-  const d = sbRegistroEu(e >= 1 && e <= 5 ? { mec: g, mecE: e } : { mec: g });
-  const ok = await sbRpc('ldm_foto_salvar', Object.assign(sbId(), { p_dados: await sbCifra(d) }));
-  if (ok){ SB.fotos[SB.uid] = d; sbFotosIndice(); }
-  return !!ok;
+  const ok = await sbRegistroGrava(ant => e >= 1 && e <= 5 ? Object.assign({ mec: g, mecE: e }, ant.av && { av: Object.assign({}, ant.av, { e }) }) : { mec: g });
+  if (ok) sbFotosIndice();
+  return ok;
 }
 /* sorteio das skins lendárias (Fase 128): feito no banco, um por dia (ldm_sorteio); o app só manda a chance (o banco a
    prende entre 0,01% e 1%). ldm_sorteios_ler devolve as vitórias em ordem de data, para refazer a coleção em qualquer
@@ -9229,6 +9296,29 @@ async function mMecGenero(g){
   mToast((g === 'f' ? 'Pronto: agora a sua personagem é a mecânica.' : 'Pronto: agora o seu personagem é o mecânico.') +
     (foi ? '' : ' (Não deu para avisar o banco agora: por enquanto vale só neste aparelho.)'));
 }
+/* Fase 161: o personagem de outra pessoa no topo do perfil dela; no Meu perfil, o Arsenal logo abaixo do avatar e a chave
+   da touca de Natal (quem tem). */
+function mAvPalco(uid, nome){
+  const h = typeof avatarHtml === 'function' ? avatarHtml({ uid, nome }) : '';
+  return h ? `<div class="m-vest-palco m-perfil-av">${h}</div>` : '';
+}
+function mArsBotao(){
+  if (typeof arsSecaoPerfil !== 'function' || !ARS_LIGADO) return '';
+  arsSincroniza();
+  const inv = arsLer(), r = arsResumo(inv), nv = arsNaoVistas(inv).length;
+  return `<button type="button" class="m-btn press m-meu-ars" data-acao="arsAbre">Arsenal · ${r.tem} de ${r.tot}${nv ? `<em>${nv} nova${nv > 1 ? 's' : ''}!</em>` : ''}</button>`;
+}
+function mToucaChave(){
+  if (typeof toucaTem !== 'function' || !toucaTem()) return '';
+  const on = typeof toucaOn === 'function' && !!toucaOn();
+  return `<button type="button" class="m-meu-chave press m-meu-touca" data-acao="pref" data-pref="touca" role="switch" aria-checked="${on}"${S.simulando ? ' disabled' : ''}>` +
+    `<span><b>Usar a touca de Natal</b></span><i class="m-chave${on ? ' on' : ''}" aria-hidden="true"></i></button>`;
+}
+async function mToucaMuda(){
+  if (S.simulando || typeof toucaUsar !== 'function') return;
+  await toucaUsar(!toucaOn());
+  if (mMeuAberto()) celMeuPerfil(true);
+}
 // Vestiário: veste um estágio (só os desbloqueados; o bloqueado diz como ganhar)
 async function mMecEstagio(e){
   if (S.simulando || !(e >= 1 && e <= 5) || typeof mecEstMax !== 'function') return;
@@ -9268,6 +9358,7 @@ function mMeuCorpo(){
         ` aria-label="Estágio ${e}, ${MEC_EST_NOME[e]}${ok ? '' : ': bloqueado. ' + esc(mecEstComo(e))}"><b>E${e}</b><small>${MEC_EST_NOME[e]}</small>${ok ? '' : '<i aria-hidden="true">🔒</i>'}</button>`; };
     hPers += `<div class="m-card m-vest">${mTitulo('Vestiário', 'o seu personagem')}` +
       `<div class="m-vest-palco"><span class="ars-esq m-vest-esq" data-esq-ferr="${F ? F.id + ':' + F.skin : ''}"></span></div>` +
+      mArsBotao() + mToucaChave() +
       `<div class="m-vest-gs">${gen('m', 'Mecânico')}${gen('f', 'Mecânica')}</div><div class="m-vest-es">${[1, 2, 3, 4, 5].map(est).join('')}</div>` +
       `<span class="m-sub">${sim ? 'No teste de perfil o personagem não muda.' : (mx < 5 ? 'Próximo: E' + (mx + 1) + ' · ' + esc(mecEstComo(mx + 1)) + '. ' : 'Você tem todos os estágios. ') +
         (sbOn ? 'A escolha vai junto com a sua foto, cifrada.' : 'A escolha fica neste aparelho.')}</span></div>`;
@@ -9281,6 +9372,7 @@ function mMeuCorpo(){
       `<span class="m-sub">${sim ? 'No teste de perfil o personagem não muda.' : (sbOn ? 'Vai junto com a sua foto, cifrado: quem tem login vê o seu personagem na liga.'
         : 'Fica neste aparelho. Quando o banco de dados estiver ligado, a equipe também vê na liga.')}</span></div>`;
   }
+  if (!hPers.includes('m-vest-palco')) hPers += mArsBotao() + mToucaChave();   // sem o Vestiário, ficam no mesmo lugar
   // o avatar é a primeira coisa do perfil, sempre aberto; todo o resto fica em grupos fechados (Bruno, 23/12/2026)
   h = hPers + h; hPers = '';
   // 2) meus dados (do cadastro; só leitura)
@@ -9308,8 +9400,6 @@ function mMeuCorpo(){
     `<div class="m-meu-bts"><button type="button" class="m-btn2 press" data-acao="t5s">Abrir o Treino 5S</button>` +
       (CEL.abas.includes('conq') ? `<button type="button" class="m-btn2 press" data-acao="ir" data-ir="conq">Ver conquistas</button>` : '') +
       (g ? `<button type="button" class="m-btn2 press" data-acao="meuPublico">Ver como a equipe me vê</button>` : '') + `</div>`;
-  // 3b) meu arsenal (Fase 113): vazio enquanto ARS_LIGADO = false (o Bruno ainda vai definir como se ganha ferramenta)
-  if (typeof arsSecaoPerfil === 'function') hPers += arsSecaoPerfil();
   // 4) preferências (neste aparelho)
   const seg = (k, opts, v) => `<div class="m-seg m-meu-seg">${opts.map(([x, t]) => `<button type="button" data-acao="pref" data-pref="${k}" data-v="${x}" class="${x === v ? 'on' : ''}" aria-pressed="${x === v ? 'true' : 'false'}">${t}</button>`).join('')}</div>`;
   const chave = (k, on, t, sub) => `<button type="button" class="m-meu-chave press" data-acao="pref" data-pref="${k}" role="switch" aria-checked="${on ? 'true' : 'false'}">` +
@@ -9321,7 +9411,7 @@ function mMeuCorpo(){
     `<span class="m-meu-lb">Efeito da troca de tema</span>${seg('temaFx', typeof EFX_TEMA_FX !== 'undefined' ? EFX_TEMA_FX : [['gota', "Gota d'água"], ['tinta', 'Tinta derramada']], mTemaFx())}` +
     `<label class="m-meu-lb" for="mPrefIni">Tela inicial</label><select id="mPrefIni" class="m-sel" data-pref-sel="inicio">` +
       [['', 'A primeira (' + PG[CEL.abas[0]].t + ')']].concat(CEL.abas.slice(1).map(v => [v, v === 'equipe' ? 'Admin' : PG[v].t])).map(([k, t]) => `<option value="${k}"${ini === k ? ' selected' : ''}>${esc(t)}</option>`).join('') + `</select>` +
-    `<span class="m-sub">É a tela que abre depois do login.</span>`;
+    `<span class="m-sub">É a tela que abre depois do login.</span>` + (typeof fsLinhaPerfil === 'function' ? fsLinhaPerfil(chave) : '');
   hNot = (temConq ? chave('aviso-conq', P.avisos.conq, 'Medalhas novas') : '') +
     chave('aviso-t5s', P.avisos.t5s, 'Aula do Treino 5S liberada') + chave('aviso-dados', P.avisos.dados, 'Dados novos publicados') +
     (typeof fgAvisos === 'function' && sbOn ? chave('aviso-folgas', P.avisos.folgas, 'Folgas', 'Folga a vencer' + (perf === 'mestre' ? ' e pedidos para aprovar' : '')) : '') +
@@ -9343,7 +9433,6 @@ function mMeuCorpo(){
   const temaTx = { escuro:'Escuro', claro:'Claro', auto:'Automático' }[CEL.temaModo || 'escuro'] || 'Escuro';
   h += lb('Meu espaço') + gr('folgas', 'cal', 'Minhas folgas', 'Pedir e acompanhar', hFolgas, nFg) +
     gr('resumo', 'trend', 'Meu resumo', `${fInt(sq)} ${sq === 1 ? 'dia seguido' : 'dias seguidos'} no 5S · ${meds} ${meds === 1 ? 'medalha' : 'medalhas'}`, hRes) +
-    gr('pers', 'chave', 'Meu arsenal', 'Ferramentas e skins', hPers) +
     lb('Preferências · neste aparelho') + gr('apar', 'sun', 'Aparência e tela inicial', 'Tema ' + temaTx.toLowerCase(), hApar) +
     gr('notif', 'sino', 'Notificações e som', `${nNot[0]} de ${nNot[1]} ligadas`, hNot) +
     lb('Conta') + gr('dados', 'user', 'Meus dados', esc(perfilNome(ses) || perf || ''), hDados) +
@@ -9387,7 +9476,9 @@ function mAjudaPerfilTexto(){
   h += sec('Meu resumo', '', ['<b>Aulas do 5S</b>, <b>XP</b> e <b>dias seguidos</b> de treino; a <b>melhor sequência</b> e quantas <b>medalhas</b> você já tem.',
     colab ? 'A <b>assertividade</b> é a do ciclo: contagens certas ÷ contagens. "Ver como a equipe me vê" mostra o seu perfil como os outros veem.' : '']);
   if (typeof arsSecaoPerfil === 'function' && arsSecaoPerfil())
-    h += sec('Meu arsenal', '', ['As ferramentas e skins que você ganhou no Treino 5S. Toque numa ferramenta para ver as skins, testar e equipar.']);
+    h += sec('Arsenal', 'logo abaixo do personagem', ['O botão mostra quantas ferramentas você já ganhou no Treino 5S e avisa quando há novas.', 'Toque nele e depois numa ferramenta para ver as skins, testar e equipar.']);
+  if (typeof toucaTem === 'function' && toucaTem())
+    h += sec('Touca de Natal', '', ['A chave <b>Usar a touca de Natal</b> coloca ou tira a touca do seu personagem.']);
   h += sec('Preferências', 'neste aparelho', ['<b>Tema</b>: escuro, claro ou automático (segue o tema do celular ou do computador).', '<b>Tela inicial</b>: a tela que abre depois do login.',
     '<b>Notificações</b>: escolha quais avisos aparecem no ☰ (medalhas, aula do 5S, dados novos' + (sbOn ? ', folgas' : '') + ').', 'Valem só neste aparelho.']);
   h += sec('Conta', '', [sbOn && !S.simulando ? '<b>A sua senha é só sua</b>: ' + gst('nem o') + ' sabe qual é. Se você esquecer, ele cria uma provisória e o app pede uma nova no próximo acesso.'
@@ -9476,6 +9567,9 @@ async function mOcultoMuda(){
 }
 function mPrefMuda(k, v){
   if (k === 'oculto') return mOcultoMuda();
+  if (k === 'festas') return fsPrefMuda();
+  if (k === 'festaVer') return fsPrevia(v);
+  if (k === 'touca') return mToucaMuda();
   if (k === 'tema') return celTemaAplicar(v === 'claro' || v === 'auto' ? v : 'escuro');   // já refaz o Meu perfil
   if (k === 'temaFx') mPrefGrava(p => { p.temaFx = v === 'gota' ? 'gota' : 'tinta'; });
   else if (k === 'push') return pushAlterna();   // avisos do fechamento do mês no celular (15/12/2026)
@@ -12929,7 +13023,7 @@ function esqSVG(rig, u){
   // na pose T a ferramenta entra entre o antebraço e o punho (o punho por cima do cabo); nas poses com ferramenta ela já está
   // desenhada, e o grupo .esq-ferr só leva os efeitos por cima, no osso que segura (corpo ou antebraço)
   const aP = rig.atrasDoPai || [], FIL = rig.filhos || ESQ_FILHOS, fOsso = rig.mao ? rig.mao.osso : 'mao_d', gF = `<g class="esq-ferr"></g>`;
-  const osso = id => { const proprio = id === 'cabeca' ? img(rig.partes.cabeca, 'esq-olho-ab') + img(rig.cabecaFechada, 'esq-olho-fe')
+  const osso = id => { const proprio = id === 'cabeca' ? img(rig.partes.cabeca, 'esq-olho-ab') + img(rig.cabecaFechada, 'esq-olho-fe') + '<g class="esq-touca"></g>'
       : (id === fOsso && !rig.mao ? gF : '') + img(rig.partes[id]) + (id === fOsso && rig.mao ? esqTintaImg(rig, u) + gF : ''), fs = FIL[id] || [];
     const antes = fs.filter(f => aP.includes(f)).map(osso).join(''), depois = fs.filter(f => !aP.includes(f)).map(osso).join('');
     return `<g data-osso="${id}">` + ((rig.atras || []).includes(id) ? antes + depois + proprio : antes + proprio + depois) + `</g>`; };
@@ -12996,7 +13090,7 @@ function esqRigPara(base, fid){
 function esqTroca(E, rig){
   E.rig = rig; E.el.innerHTML = esqSVG(rig, E.u); E.svg = E.el.querySelector('svg'); E.g = {}; E.tr = {}; E.olhos = null; E.fxOn = null;
   E.el.classList.remove('esq-pisca'); E.svg.querySelectorAll('[data-osso]').forEach(g => { E.g[g.dataset.osso] = g; });
-  esqFerrPoe(E);
+  esqFerrPoe(E); if (typeof esqToucaPoe === 'function') esqToucaPoe(E);
   // já na pose certa (sem um quadro com a cabeça nos pés antes do próximo passo da animação)
   const agora = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
   esqPose(E, E.anim, Math.max(0, agora - (E.t0 || agora)));
@@ -13007,12 +13101,13 @@ function esqPrecarrega(base){
   Object.keys(ESQ_RIGS_DADOS).filter(k => k === base || k.indexOf(base + '_') === 0).forEach(k => {
     const R = esqRig(k); Object.keys(R.partes).forEach(n => { const im = new Image(); im.src = R.partes[n].url; }); });
 }
-/* cria o personagem num elemento: devolve { tocar(anim, aoFim), ferr(F), parar(), el } */
+/* cria o personagem num elemento: devolve { tocar(anim, aoFim), ferr(F), touca(sim), parar(), el }. op.touca: com a touca
+   de Natal (site/touca.js, Fase 161) */
 function esqCria(el, rig, op){
   op = op || {};
   const u = 'esq' + (++ESQ_N) + '_';
   el.innerHTML = esqSVG(rig, u);
-  const svg = el.querySelector('svg'), E = { el, svg, rig, base: rig.base || rig.id, u, g: {}, tr: {}, olhos: null, ferr: null, ferrFx: false, anim: op.anim || 'parado', t0: 0, aoFim: null };
+  const svg = el.querySelector('svg'), E = { el, svg, rig, base: rig.base || rig.id, u, g: {}, tr: {}, olhos: null, ferr: null, ferrFx: false, anim: op.anim || 'parado', t0: 0, aoFim: null, touca: !!op.touca };
   svg.querySelectorAll('[data-osso]').forEach(g => { E.g[g.dataset.osso] = g; });
   const reduz = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } })();
   const agora = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
@@ -13030,8 +13125,10 @@ function esqCria(el, rig, op){
       const alvo = esqRigPara(E.base, E.ferr && E.ferr.id);
       if (alvo && alvo.id !== E.rig.id) esqTroca(E, alvo); else esqFerrPoe(E);
       return ctl; },
+    touca(sim){ if (E.touca !== !!sim){ E.touca = !!sim; if (typeof esqToucaPoe === 'function') esqToucaPoe(E); } return ctl; },
     usar(){ return ctl.tocar(E.rig.mao ? E.rig.mao.uso : (E.ferr ? esqUsoDe(E.ferr.id) : 'martelar')); },
     parar(){ if (raf) cancelAnimationFrame(raf); raf = 0; } };
+  if (E.touca && typeof esqToucaPoe === 'function') esqToucaPoe(E);
   if (op.ferr) ctl.ferr(op.ferr);
   E.t0 = agora(); passo();
   return ctl;
@@ -13070,13 +13167,21 @@ let esqPersonagem = () => typeof esqIdEu === 'function' ? esqIdEu() : 'm2';   //
 // a ponta do punho direito na pose T, no espaço do personagem (sem pose da ferramenta, o raio cai no punho)
 function esqPunhoT(rig){ const J = rig.juntas, s = ['quadril', 'tronco', 'braco_d', 'antebraco_d', 'mao_d'].reduce((a, n) => [a[0] + ((J[n] || [0, 0])[0]), a[1] + ((J[n] || [0, 0])[1])], [0, 0]);
   return [s[0] + ((rig.punho || [0, 0])[0]), s[1] + ((rig.punho || [0, 0])[1])]; }
-// arsenal: <span class="ars-esq" data-esq-ferr="id:skin"> vira o personagem segurando a ferramenta (uma vez por desenho)
+// arsenal: <span class="ars-esq" data-esq-ferr="id:skin"> vira o personagem segurando a ferramenta (uma vez por desenho).
+// Fase 161: data-esq-id (m1 a f5) desenha o personagem de outra pessoa e data-esq-touca (1/0) diz se ele está de touca; sem
+// eles, é o de quem está vendo, com a touca que a pessoa escolheu
+const esqToucaEu = () => typeof toucaOn === 'function' && toucaOn();
+// os da própria pessoa que já estão desenhados põem ou tiram a touca na hora
+const esqToucaLigados = raiz => raiz.querySelectorAll('.ars-esq.ligado:not([data-esq-id]):not([data-esq-touca])').forEach(sp => { if (sp._esq) sp._esq.touca(esqToucaEu()); });
 function esqLigaArs(raiz){
+  esqToucaLigados(raiz || document);
   (raiz || document).querySelectorAll('.ars-esq:not(.ligado)').forEach(sp => { sp.classList.add('ligado');
-    const [id, sk] = (sp.dataset.esqFerr || '').split(':'), F = id ? { id, skin: sk || 'padrao' } : null, pid = esqPersonagem();
+    const [id, sk] = (sp.dataset.esqFerr || '').split(':'), F = id ? { id, skin: sk || 'padrao' } : null;
+    const outro = /^[mf][1-5]$/.test(sp.dataset.esqId || '') ? sp.dataset.esqId : '', pid = outro || esqPersonagem();
+    const touca = sp.dataset.esqTouca != null ? sp.dataset.esqTouca === '1' : !outro && esqToucaEu();
     const rig = esqRigPara(pid, F && F.id) || esqRig(pid), a = rig.altura;
     // enquadrado mais justo que no palco (aqui ele não pula alto)
-    sp._esq = esqCria(sp, Object.assign({}, rig, { caixa: [-0.5 * a, -1.1 * a, 1.0 * a, 1.15 * a].map(esqN) }), { ferr: F }); });
+    sp._esq = esqCria(sp, Object.assign({}, rig, { caixa: [-0.5 * a, -1.1 * a, 1.0 * a, 1.15 * a].map(esqN) }), { ferr: F, touca }); });
 }
 /* bônus de XP: o pedaço de SVG no quadro da tempestade (0 108 300 400), onde fica a ponta da ferramenta (o raio cai nela) e
    liga(el), que cria o personagem: trabalha, fica eletrizado quando o raio cai e comemora na fanfarra (t5sTempestade). */
@@ -13091,7 +13196,7 @@ function esqTmpPalco(F){
   return { ponta: [esqN(ox + (c[0] - cx[0]) * s), esqN(oy + (c[1] - cx[1]) * s)],
     html: `<svg class="t5s-tmp-esq" x="${X}" y="${Y}" width="${W}" height="${H}" overflow="visible"></svg>`,
     liga(el){ const box = el.querySelector('.t5s-tmp-esq'); if (!box) return null;
-      const P = esqCria(box, R, { ferr: F }); P.E.svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+      const P = esqCria(box, R, { ferr: F, touca: esqToucaEu() }); P.E.svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
       return P.tocar(M ? 'usar' : 'parado'); } };
 }
 // o personagem do laboratório: "Personagem" (mecânico/mecânica) e "Estágio" lá de cima. Sem as imagens dele ainda, o m2,
@@ -13139,6 +13244,465 @@ if (typeof animRegistra === 'function'){
       box.addEventListener('click', () => P.usar());
       return { parar(){ P.parar(); if (tela._fechar) tela._fechar(true); else tela.remove(); } }; } });
 }
+/* ===================== TOUCA DE NATAL (Bruno, 24/12/2026, Fase 161) =====================
+   "De uma touca de natal a todos que acessarem o app no dia 25/12… insira a opção de usar a touca no personagem ou não."
+   - Quem abre o app (com login) no dia 25/12, no horário de São Paulo, ganha a touca e fica com ela para sempre.
+   - Guarda: no registro cifrado da foto (touca: { g: dia em que ganhou, on: usando }), que todos com login já leem. Sem o banco
+     (ou se ele falhar), fica em mPref().touca com pend = 'ganhou' | 'escolha' e sobe no próximo acesso.
+   - av = { e, f } no mesmo registro: o estágio e a ferramenta:skin na mão (o arsenal fica só no aparelho), para os colegas
+     verem o personagem como ele é (avatarHtml). Quem grava é sbExtraSalvar (banco.js), que nunca mexe na foto.
+   - Para as telas: avatarHtml({ uid, nome }), toucaTem(), toucaOn(), toucaUsar(sim). No teste de perfil do Mestre, nada disso vale. */
+const TOUCA = { pronto: false, tm: 0, avisando: false };
+const toucaSim = () => typeof S === 'undefined' || !S || !!S.simulando;
+const toucaLocal = () => { try { const t = mPref().touca; return t && t.g ? t : null; } catch(e){ return null; } };
+const toucaBanco = () => { try { const t = SB.on && (SB.fotos[SB.uid] || {}).touca; return t && t.g ? t : null; } catch(e){ return null; } };
+// a escolha feita neste aparelho e ainda não enviada vale antes da que está no banco
+function toucaEu(){ if (toucaSim()) return null; const L = toucaLocal(); return L && L.pend === 'escolha' ? L : toucaBanco() || L; }
+const toucaTem = () => !!toucaEu();
+const toucaOn = () => { const t = toucaEu(); return !!t && t.on === true; };
+// CEL.toucaDia: só para os testes simularem outro dia
+const toucaHoje = () => (typeof CEL !== 'undefined' && CEL.toucaDia) || new Intl.DateTimeFormat('en-CA', { timeZone:'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+
+/* ---------- ganhar, usar e guardar ---------- */
+function toucaGanha(){
+  if (toucaSim() || !S.sessao || toucaTem()) return false;
+  const dia = toucaHoje(); if (!/-12-25$/.test(dia)) return false;
+  mPrefGrava(p => { p.touca = { g: dia, on: true, pend: 'ganhou', aviso: 1 }; });
+  toucaAtualiza(); return true;
+}
+// usar ou não: vale na hora neste aparelho; devolve se o banco também já sabe (os colegas veem)
+async function toucaUsar(sim){
+  const t = toucaEu(); if (!t) return false;
+  mPrefGrava(p => { p.touca = Object.assign({}, p.touca, { g: t.g, on: !!sim, pend: 'escolha' }); });
+  toucaAtualiza(); return toucaSobe(false);
+}
+// o personagem da própria pessoa que já está na tela põe ou tira a touca, sem redesenhar
+function toucaAtualiza(){
+  if (typeof esqToucaLigados === 'function') esqToucaLigados(document);
+}
+// o que falta gravar da touca (null = nada)
+function toucaFalta(B){
+  const L = toucaLocal(); if (!L || (B && B.g && L.pend !== 'escolha')) return null;
+  const t = { g: B && B.g && B.g < L.g ? B.g : L.g, on: L.on === true };
+  return B && B.g === t.g && B.on === t.on ? null : t;
+}
+// estágio e ferramenta na mão; no login, aparelho sem ferramenta não apaga a que está no banco (o arsenal é por aparelho)
+function toucaAvFalta(A, login){
+  const F = mecFerrEu(), a = { e: mecEstEu(), f: F ? F.id + ':' + F.skin : '' };
+  if (login && !a.f && A) a.f = A.f || '';
+  if (!A && !a.f) return null;
+  return A && A.e === a.e && (A.f || '') === a.f ? null : a;
+}
+async function toucaSobe(login){
+  if (toucaSim() || typeof SB === 'undefined' || !SB.on || typeof sbExtraSalvar !== 'function') return false;
+  const ok = await sbExtraSalvar(ant => { const t = toucaFalta(ant.touca), a = toucaAvFalta(ant.av, login);
+    return t || a ? Object.assign({}, t && { touca: t }, a && { av: a }) : null; });
+  const B = toucaBanco(), L = toucaLocal();
+  // gravado: o aparelho fica com a cópia (se a pessoa mudou de novo enquanto gravava, a escolha nova continua pendente)
+  if (ok && !toucaSim() && B && !(L && L.pend === 'escolha' && L.on !== B.on) && (!L || L.pend || L.on !== B.on || L.g !== B.g))
+    mPrefGrava(p => { p.touca = Object.assign({ g: B.g, on: B.on === true }, L && L.aviso ? { aviso: 1 } : null); });
+  toucaAtualiza(); return ok;
+}
+// depois do login e das fotos lidas (sbIniciar)
+async function toucaInicio(){
+  TOUCA.pronto = false;
+  try { if (S.sbPronto) await S.sbPronto; } catch(e){}
+  if (!S.sessao) return;
+  TOUCA.pronto = true; toucaGanha(); toucaAtualiza(); toucaAviso(0);
+  return toucaSobe(true);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TOUCA.pronto && toucaGanha()){ toucaAviso(0); toucaSobe(false); } });
+// trocou a ferramenta ou a skin na mão: espera 2 s (a pessoa costuma experimentar várias) e conta para o banco
+if (typeof arsOuvir === 'function') arsOuvir(tipo => { if (!TOUCA.pronto || !/^(equipou|tirou|usou-skin)$/.test(tipo) || toucaSim()) return;
+  clearTimeout(TOUCA.tm); TOUCA.tm = setTimeout(() => toucaSobe(false), 2000); });
+// o aviso (uma vez): espera fechar o tutorial, a senha nova ou outro prêmio que esteja na tela
+function toucaAviso(n){
+  const L = toucaLocal(), p = $('appM'); if (toucaSim() || !L || !L.aviso || !p || (n === 0 && TOUCA.avisando)) return;
+  TOUCA.avisando = true;
+  if (p.hidden || (typeof CEL !== 'undefined' && CEL.arsRevelando) || S.trocarSenha || p.querySelector('[aria-modal="true"],.efx-tela,.m-tut')){
+    if (n < 400) setTimeout(() => toucaAviso(n + 1), 1500); else TOUCA.avisando = false; return; }   // depois de 10 min, fica para o próximo acesso
+  TOUCA.avisando = false; mPrefGrava(x => { if (x.touca) delete x.touca.aviso; });
+  if (typeof efxRecompensa !== 'function') return mToast('Feliz Natal! Você ganhou uma touca para o seu personagem.', true);
+  const F = mecFerrEu();
+  const el = efxRecompensa(p, { raridade:'epica', tag:'Presente de Natal!', nome:'Touca de Natal', categoria:'Para o seu personagem · é sua para sempre', icone: toucaIcone(),
+    extra: `<span class="ars-esq efx-rec-esq" data-esq-touca="1" data-esq-ferr="${F ? F.id + ':' + F.skin : ''}" aria-hidden="true"></span>`,
+    botoes: [['Usar a touca', () => { toucaUsar(true); }], ['Agora não', () => { toucaUsar(false); }]] });
+  if (el) esqLigaArs(el);
+}
+
+/* ---------- o personagem de outra pessoa ----------
+   Devolve o <span> pronto para esqLigaArs, ou '' quando não dá para desenhar. O que vem do banco é conferido antes de entrar
+   no HTML. Estágio: av.e → mecE (o que ela escolheu) → o da liga → 1. Ferramenta e skin: av.f; sem ela, de braços livres. */
+function avatarHtml(p){
+  p = p || {}; const D = typeof ESQ_RIGS_DADOS !== 'undefined' ? ESQ_RIGS_DADOS : null, nome = String(p.nome || '');
+  if (!D || typeof esqLigaArs !== 'function' || (!p.uid && !nome)) return '';
+  const fotos = (typeof SB !== 'undefined' && SB.fotos) || {}, n = mecNorm(nome), sim = toucaSim();
+  const rot = ` role="img" aria-label="Personagem${nome ? ' de ' + esc(nome) : ''}"`;
+  // a própria pessoa: como está neste aparelho
+  const eu = p.uid ? typeof SB !== 'undefined' && p.uid === SB.uid : !!n && n === mecNorm((S.eu && S.eu.nome) || (S.sessao && S.sessao.nome));
+  if (eu && !sim){ const F = mecFerrEu(); return `<span class="ars-esq m-av-esq" data-esq-ferr="${F ? esc(F.id + ':' + F.skin) : ''}"${rot}></span>`; }
+  // sem uid (ranking, liga e pódio): pelo nome; com dois registros do mesmo nome não adivinha, fica só o estágio da liga
+  const porNome = p.uid ? [] : Object.values(fotos).filter(x => x.nome && mecNorm(x.nome) === n);
+  const d = (p.uid ? fotos[p.uid] : porNome.length === 1 ? porNome[0] : null) || {}, av = d.av || {};
+  const est = v => { v = +v; return v >= 1 && v <= 5 ? Math.floor(v) : 0; };
+  let e = est(av.e) || est(d.mecE), id = '';
+  if (!e && nome) try { e = est((mecEstagio(nome) || {}).e); } catch(x){}
+  for (e = e || 1; e >= 1 && !id; e--) if (D[(d.mec === 'f' ? 'f' : 'm') + e]) id = (d.mec === 'f' ? 'f' : 'm') + e;
+  if (!id) return '';
+  const [fi, sk] = String(av.f || '').split(':'), f = arsFerr(fi) ? fi + ':' + arsSkin(sk).id : '';
+  return `<span class="ars-esq m-av-esq" data-esq-id="${id}" data-esq-ferr="${f}" data-esq-touca="${d.touca && d.touca.g && d.touca.on === true ? 1 : 0}"${rot}></span>`;
+}
+
+/* ---------- o desenho ----------
+   SVG próprio. Medidas em volta do meio da barra (0, 0), que vai de −104 a 104. A ponta e o pompom ficam num grupo à parte
+   (.esq-touca-ponta), que balança preso na dobra (touca.css). */
+const TOUCA_BARRA = (() => { const n = (a, b, r) => `<circle cx="${a}" cy="${b}" r="${r}"/>`, arco = x => Math.round(x * x * 0.0032); let cima = '', baixo = '';
+  for (let i = 0; i <= 12; i++){ const x = -102 + i * 17;   // a barra faz um arco em volta da testa
+    cima += n(x, arco(x) - 8, 15 + (i * 5) % 4); if (i < 12) baixo += n(x + 8, arco(x + 8) + 7, 13 + (i * 7) % 4); }
+  return baixo + cima; })();
+function toucaSVG(u){
+  const g = u + 'tc', grad = (id, cx, cy, r, cores) => `<radialGradient id="${g}${id}" cx="${cx}" cy="${cy}" r="${r}">` + cores.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('') + `</radialGradient>`;
+  return `<defs>` + grad('v', '.36', '.3', '.85', [[0, '#FF5A4D'], [0.38, '#E0201F'], [0.75, '#B10F17'], [1, '#7A0810']]) +
+      grad('p', '.45', '.12', '1', [[0, '#F23A33'], [0.5, '#C4141A'], [1, '#7A0810']]) +
+      grad('b', '.38', '.28', '.8', [[0, '#FFFFFF'], [0.55, '#F3F5FA'], [1, '#C3CBDB']]) + `</defs>` +
+    // a sombra da touca no cabelo
+    `<path d="M-106 34Q0 -2 106 34L104 50Q0 20 -104 50Z" fill="#1A0B08" opacity=".3"/>` +
+    // a copa, com a dobra caindo para o lado
+    `<path d="M-100 26C-108 -46 -72 -122 -4 -136C40 -145 84 -124 98 -84C106 -58 104 -16 100 26Q0 -10 -100 26Z" fill="url(#${g}v)" stroke="#5E070D" stroke-width="3"/>` +
+    `<path d="M-78 -18C-74 -66 -46 -104 -8 -114C-34 -90 -50 -56 -54 -18Z" fill="#FF8A7A" opacity=".38"/>` +
+    `<path d="M10 -22C26 -58 50 -82 84 -92M52 -18C62 -42 76 -58 96 -66" fill="none" stroke="#7A0810" stroke-width="5" stroke-linecap="round" opacity=".45"/>` +
+    // a ponta e o pompom
+    `<g transform="translate(62 -104)"><g class="esq-touca-ponta"><path d="M-34 -27C14 -34 60 -6 74 62C76 74 60 82 52 72C40 36 22 22 -10 24C-30 22 -48 -8 -34 -27Z" fill="url(#${g}p)" stroke="#5E070D" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="M-14 -18C18 -20 44 0 56 34" fill="none" stroke="#FF8A7A" stroke-width="8" stroke-linecap="round" opacity=".45"/>` +
+      `<g fill="url(#${g}b)" stroke="#AEB8CB"><circle cx="50" cy="80" r="14"/><circle cx="80" cy="78" r="14"/><circle cx="56" cy="98" r="14"/><circle cx="76" cy="97" r="14"/><circle cx="65" cy="70" r="14"/></g>` +
+      `<circle cx="65" cy="85" r="21" fill="url(#${g}b)"/></g></g>` +
+    // a barra felpuda: tufos com contorno, o miolo claro por cima e os risquinhos do pelo
+    `<g fill="url(#${g}b)" stroke="#AEB8CB" stroke-width="1.5">${TOUCA_BARRA}</g>` +
+    `<path d="M-100 28Q0 -10 100 28" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" opacity=".75"/>` +
+    `<path d="M-84 34q8 5 15 -1M-40 20q8 5 15 -1M8 15q8 5 15 0M52 23q8 5 15 1M-62 14q6 -6 13 -4M-14 5q7 -6 14 -3M34 8q7 -5 13 -1M76 20q6 -4 11 1" fill="none" stroke="#B4BED0" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`;
+}
+let TOUCA_N = 0;
+const toucaIcone = () => `<svg class="touca-ic" viewBox="-128 -166 300 236" aria-hidden="true">${toucaSVG('ti' + (++TOUCA_N))}</svg>`;
+/* o encaixe na cabeça: a origem do osso é o pescoço e ay = quanto a cabeça sobe a partir dele. Na mecânica a touca desce um
+   pouco (o topo da imagem é o rabo de cavalo) e na pose da solda ela vai menor, em cima da máscara levantada. O topo fica
+   dentro do 1,1 × altura do enquadramento de esqLigaArs. */
+const TOUCA_POS = { m: { x: 1, k: 0.715, s: 1.09 }, f: { x: 5, k: 0.67, s: 1.06 }, solda: { x: 3, k: 0.885, s: 0.72 } };
+// preenche (ou esvazia) o grupo .esq-touca, a última camada do osso da cabeça; E.touca = com touca
+function esqToucaPoe(E){
+  const g = E.svg.querySelector('.esq-touca'), c = E.rig.partes.cabeca; if (!g) return;
+  if (!E.touca || !c){ g.innerHTML = ''; return; }
+  const P = TOUCA_POS[E.rig.mao && E.rig.mao.id === 'solda' ? 'solda' : /^f/.test(E.rig.base || E.rig.id) ? 'f' : 'm'];
+  g.setAttribute('transform', `translate(${P.x} ${esqN(-c.ay * P.k)}) scale(${P.s})`);
+  g.innerHTML = toucaSVG(E.u);
+}
+/* ===================== EFEITOS DE DATAS ESPECIAIS (Fase 161, 24/12/2026) =====================
+   Pedido do Bruno: "efeito de neve no app, ele sumirá em 26/12… flocos caindo e a neve se acumula sob os cards…
+   fogos que explodem de vez em quando entre 26/12 e 01/01… efeitos para Carnaval, dia dos pais, mães, Páscoa e
+   aniversário LdM… aparecer uma semana antes e acabar um dia após".
+   - Calendário: fsPascoa, fsJanelas e fsQual (funções puras; o dia é o de São Paulo). Um efeito por vez.
+   - Desenho: uma tela só (canvas) sobre as páginas, sem pegar toque; para com a aba escondida e com janela aberta.
+   - Neve nos cards: camada por página (.fs-neve), refeita quando a página muda.
+   - Liga sozinho quando o app abre (observa o #appM). Preferência por aparelho: mPref().festas (ligado por padrão).
+   - "Reduzir movimento": sem a tela de desenho; fica só a neve parada nos cards. Sem canvas, nada acontece e nada quebra. */
+const FS_ANIV_LDM = '10-10';   // aniversário da Loja do Mecânico, 'MM-DD' (vazio = desligado)
+const FS_NOMES = { neve:'Neve', fogos:'Fogos', carnaval:'Carnaval', pascoa:'Páscoa', maes:'Dia das Mães', pais:'Dia dos Pais', aniv:'Aniversário LDM' };
+
+/* ---------- calendário ---------- */
+const fsIso = (a, m, d) => new Date(Date.UTC(a, m - 1, d)).toISOString().slice(0, 10);
+const fsMais = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const fsDist = (a, b) => Math.abs(Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5;
+// domingo de Páscoa (cálculo gregoriano)
+function fsPascoa(ano){
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = b >> 2, e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  return fsIso(ano, Math.floor(n / 31), n % 31 + 1);
+}
+const fsDomingo2 = (ano, mes) => { const s = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay(); return fsIso(ano, mes, 8 + (7 - s) % 7); };   // 2º domingo do mês
+// dia = a data comemorada; de/ate = primeiro e último dia do efeito. aniv (opcional) troca o FS_ANIV_LDM nos testes
+function fsJanelas(ano, aniv){
+  const p = fsPascoa(ano), sem = (id, dia) => ({ id, dia, de:fsMais(dia, -7), ate:fsMais(dia, 1) }), A = aniv === undefined ? FS_ANIV_LDM : aniv;
+  const L = [sem('carnaval', fsMais(p, -47)), sem('pascoa', p), sem('maes', fsDomingo2(ano, 5)), sem('pais', fsDomingo2(ano, 8)),
+    { id:'neve', dia:fsIso(ano, 12, 25), de:fsIso(ano, 12, 1), ate:fsIso(ano, 12, 25) }, { id:'fogos', dia:fsIso(ano + 1, 1, 1), de:fsIso(ano, 12, 26), ate:fsIso(ano + 1, 1, 1) }];
+  const m = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(A || '');
+  if (m){ const ult = new Date(Date.UTC(ano, +m[1], 0)).getUTCDate(); L.push(sem('aniv', fsIso(ano, +m[1], Math.min(+m[2], ult)))); }   // 29/02 vira 28/02
+  return L;
+}
+// o efeito do dia ('' = nenhum). Se o aniversário cair junto de outro, vale a data mais próxima; no empate, o aniversário
+function fsQual(iso, aniv){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+  const a = +iso.slice(0, 4);
+  const L = [a - 1, a, a + 1].reduce((l, x) => l.concat(fsJanelas(x, aniv)), []).filter(j => iso >= j.de && iso <= j.ate);
+  L.sort((x, y) => fsDist(iso, x.dia) - fsDist(iso, y.dia) || (y.id === 'aniv') - (x.id === 'aniv'));
+  return L.length ? L[0].id : '';
+}
+function fsHoje(d){ try { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone:'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(d || new Date()).forEach(x => { p[x.type] = x.value; });
+  return p.year + '-' + p.month + '-' + p.day; } catch(e){ return ''; } }
+// quanto falta para a meia-noite de São Paulo (ms)
+function fsAteMeiaNoite(d){ try { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone:'America/Sao_Paulo', hourCycle:'h23', hour:'2-digit', minute:'2-digit', second:'2-digit' }).formatToParts(d || new Date()).forEach(x => { p[x.type] = +x.value; });
+  return Math.max(1000, 864e5 - ((p.hour % 24) * 3600 + p.minute * 60 + p.second) * 1000); } catch(e){ return 36e5; } }
+
+/* ---------- neve nos cards ---------- */
+const fsReduz = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } };
+const fsPode = () => { try { return typeof ResizeObserver === 'function' && typeof MutationObserver === 'function' && typeof CanvasRenderingContext2D === 'function'; } catch(e){ return false; } };
+const fsSorte = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+// o desenho de um card (larg = largura; r = canto arredondado): a crosta acompanha os cantos e os montes crescem por cima
+function fsNeveSvg(larg, r, semente){
+  const R = fsSorte(semente * 7919 + 13), w = Math.round(larg), arco = x => { const k = Math.min(x, w - x); return k >= r ? 0 : r - Math.sqrt(Math.max(0, r * r - (r - k) * (r - k))); };
+  const B = []; let x = r * .7 + R() * 10; while (x < w - r * .5){ const g = R() < .45, lg = g ? 15 + R() * 15 : 7 + R() * 9; B.push([x + lg * .6, lg, g ? 5 + R() * 2.4 : 2 + R() * 2.6]); x += lg * (g ? 1.15 + R() * .5 : .8 + R() * 1.2); }   // montinhos grandes e pequenos
+  const alt = x => { let h = 1.3; B.forEach(b => { const u = (x - b[0]) / b[1]; if (u > -1 && u < 1) h = Math.max(h, b[2] * Math.sqrt(1 - u * u) * (1 - .25 * u * u)); }); return Math.max(.2, Math.min(7.4, h) * Math.min(1, Math.max(0, (Math.min(x, w - x) - r * .32) / (r * .8)))); };
+  const G = []; for (let y = r + R() * 12; y < w - r; y += 11 + R() * 30) G.push([y, 5 + R() * 6, .8 + R() * 2.3]);   // pingos para dentro do card
+  const pinga = x => { let h = .5; G.forEach(b => { const u = (x - b[0]) / b[1]; if (u > -1 && u < 1) h = Math.max(h, .5 + b[2] * (1 - u * u)); }); return h; };
+  const n = Math.max(12, Math.round(w / 3)), a0 = r * .16, pts = Array.from({ length:n + 1 }, (_, i) => a0 + (w - 2 * a0) * i / n), N = v => Math.round(v * 10) / 10;
+  const liso = P => { let d = ''; for (let i = 1; i < P.length - 1; i++) d += `Q${N(P[i][0])} ${N(P[i][1])} ${N((P[i][0] + P[i + 1][0]) / 2)} ${N((P[i][1] + P[i + 1][1]) / 2)}`; const u = P[P.length - 1]; return d + `L${N(u[0])} ${N(u[1])}`; };
+  const forma = (cima, baixo) => `M${N(cima[0][0])} ${N(cima[0][1])}` + liso(cima) + `L${N(baixo[0][0])} ${N(baixo[0][1])}` + liso(baixo) + 'Z';
+  const pta = x => Math.max(0, Math.min(1, Math.min(x - a0, w - a0 - x) / 7));
+  const crosta = forma(pts.map(x => [x, arco(x) - 1.7 * pta(x)]), pts.map(x => [x, arco(x) + (.4 + pinga(x)) * pta(x)]).reverse());
+  const pm = pts.filter(x => x > r * .34 && x < w - r * .34), topo = pm.map(x => [x, arco(x) - alt(x)]);
+  const monte = forma(topo, pm.map(x => [x, arco(x) + .9]).reverse()), luz = forma(topo, pm.map(x => [x, arco(x) - alt(x) * .34 + .3]).reverse());
+  const pt = B.filter((_, i) => i % 5 === 1).map(b => { const px = N(b[0] + b[1] * .2), py = N(-b[2] - 1.6); return px > r && px < w - r ? `<path class="fs-pt" d="M${px} ${N(py - 2.4)}l.6 1.8 1.8 .6-1.8 .6-.6 1.8-.6-1.8-1.8-.6 1.8-.6z"/>` : ''; }).join('');
+  return `<svg width="${w}" height="${Math.ceil(r)}" viewBox="0 0 ${w} ${Math.ceil(r)}" focusable="false"><g class="fs-monte"><path class="fs-ct" d="${monte}"/></g><g class="fs-crosta"><path class="fs-ct" d="${crosta}"/><path class="fs-som" d="${crosta}"/></g>` +
+    `<g class="fs-monte"><path class="fs-som" d="${monte}"/><path class="fs-br" d="${luz}"/>${pt}</g></svg>`;
+}
+const FS_ALVO = '.m-card,.m-tile,.m-and:not(.m-5s-card)';   // .m-and = o card "Andamento do ciclo"; o botão do Treino 5S não é card (tem as pontas cortadas)
+function fsNeveCards(pg, t0){
+  const L = Array.from(pg.querySelectorAll(FS_ALVO)).filter(e => !e.parentElement.closest(FS_ALVO));
+  let cam = pg.querySelector(':scope > .fs-neve'); if (!cam){ cam = document.createElement('div'); cam.className = 'fs-neve'; cam.setAttribute('aria-hidden', 'true'); pg.classList.add('fs-com'); pg.appendChild(cam); }
+  const o = cam.getBoundingClientRect(), meio = v => Math.round(v * 2) / 2, sem = String(pg.parentElement && pg.parentElement.dataset.v || '').length * 31;
+  const M = L.map((e, i) => { const q = e.getBoundingClientRect(); if (q.width < 40 || q.height < 12) return null;
+    return { x:meio(q.left - o.left), y:meio(q.top - o.top), w:Math.round(q.width), r:Math.max(6, Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, 26)), i }; }).filter(Boolean);
+  const ch = M.map(m => m.w + ',' + m.r).join('|'), ja = Date.now() - t0;
+  if (cam._fs !== ch){ cam._fs = ch; if (ja < 20000) cam.style.setProperty('--fs-d', (-ja / 1000).toFixed(2) + 's'); cam.innerHTML = M.map(m => fsNeveSvg(m.w, m.r, m.i + 1 + sem)).join(''); }
+  Array.from(cam.children).forEach((e, k) => { const m = M[k], x = m.x + 'px', y = m.y + 'px'; if (e.style.left !== x) e.style.left = x; if (e.style.top !== y) e.style.top = y; });   // só mudou de lugar: não redesenha
+  if (ja < 20000 && !fsReduz() && !cam._tm){ cam.classList.add('cresce'); cam._tm = setTimeout(() => cam.classList.remove('cresce'), 20200 - ja); }
+  return L;
+}
+
+/* ---------- peças de desenho (cada uma é desenhada uma vez e depois só copiada) ---------- */
+const fsAl = (a, b) => a + Math.random() * (b - a), fsUm = l => l[Math.floor(Math.random() * l.length)];
+const FS_LAR = '#FE5000', FS_AZ = '#001A72', FS_AZC = '#2F62E8';
+const fsCam = d => new Path2D(d);
+// adesivo: contorno branco por baixo e as cores por cima (aparece no tema claro e no escuro)
+function fsAdesivo(c, itens, lg){ c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = '#FFFFFF'; c.lineWidth = lg || 9;
+  itens.forEach(i => c.stroke(i[0])); itens.forEach(i => { c.fillStyle = i[1]; c.fill(i[0]); }); }
+const fsEspelho = d => { const p = new Path2D(d), q = new Path2D(); q.addPath(p); q.addPath(p, new DOMMatrix([-1, 0, 0, 1, 0, 0])); return q; };
+const fsArred = (x, y, w, h, r) => { const p = new Path2D(); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); return p; };
+const fsBola = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+// tudo desenhado numa caixa de -50 a 50
+const FS_PECAS = {
+  floco(c, v, claro){ const g = c.createRadialGradient(0, 0, 0, 0, 0, 48), k = claro ? '112,150,214' : '255,255,255';
+    g.addColorStop(0, `rgba(${k},1)`); g.addColorStop(.45, `rgba(${k},.85)`); g.addColorStop(1, `rgba(${k},0)`); c.fillStyle = g; fsBola(c, 0, 0, 48); },
+  cristal(c, v, claro){ c.strokeStyle = claro ? '#6D93D6' : '#FFFFFF'; c.lineCap = 'round'; c.lineWidth = 6;
+    for (let i = 0; i < 6; i++){ c.save(); c.rotate(i * Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -44); c.moveTo(0, -20); c.lineTo(-11, -31); c.moveTo(0, -20); c.lineTo(11, -31);
+      if (v){ c.moveTo(0, -33); c.lineTo(-8, -42); c.moveTo(0, -33); c.lineTo(8, -42); } c.stroke(); c.restore(); } },
+  gravata(c, v){ const cor = [[FS_LAR, FS_AZ], [FS_AZ, FS_LAR], [FS_AZC, '#FFFFFF']][v % 3], corpo = fsCam('M-8 -29L8 -29L18 28L0 47L-18 28Z'), no = fsCam('M-12 -47L12 -47L8 -29L-8 -29Z');
+    fsAdesivo(c, [[corpo, cor[0]], [no, cor[0]]]); c.save(); c.clip(corpo); c.strokeStyle = cor[1]; c.lineWidth = 6; c.beginPath(); [-14, 6, 26, 46].forEach(y => { c.moveTo(-24, y + 11); c.lineTo(24, y - 13); }); c.stroke(); c.restore();
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.fill(no); },
+  bigode(c, v){ const cor = [FS_AZ, '#4A2A18', FS_LAR][v % 3], m = fsEspelho('M0 -5C7 -17 24 -17 31 -5C35 3 43 2 47 -8C51 13 35 22 19 17C9 14 3 8 0 5Z'); fsAdesivo(c, [[m, cor]], 8);
+    c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 3; c.beginPath(); [-1, 1].forEach(s => { c.moveTo(s * 8, -5); c.quadraticCurveTo(s * 20, -13, s * 29, 2); }); c.stroke(); },
+  chaveBoca(c, v){ const cor = v % 2 ? FS_LAR : '#8FA0BC', h = new Path2D(), b = new Path2D(), cabo = fsArred(-7, -18, 14, 42, 3);
+    h.arc(0, -29, 18, -Math.PI / 2 + .55, 1.5 * Math.PI - .55); h.lineTo(-8, -31); h.lineTo(8, -31); h.closePath(); b.arc(0, 32, 14, 0, 7);
+    fsAdesivo(c, [[h, cor], [b, cor], [cabo, cor]]); c.fillStyle = '#FFFFFF'; c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(7.5 * Math.cos(i * Math.PI / 3), 32 + 7.5 * Math.sin(i * Math.PI / 3)); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-3.5, -10, 3.5, 28); },
+  martelo(c){ const cabo = fsArred(-6, -22, 12, 68, 5), cab = fsCam('M-24 -46L14 -46C28 -46 36 -38 40 -26C30 -32 22 -30 14 -24L-24 -24Z'), face = fsArred(-34, -49, 12, 28, 4);
+    fsAdesivo(c, [[cabo, FS_LAR], [cab, FS_AZ], [face, FS_AZC]]); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-3, -14, 3, 52); c.fillRect(-20, -42, 32, 4); },
+  fenda(c, v){ const cabo = fsArred(-12, 2, 24, 44, 9), haste = fsCam('M-4 4L-4 -34L-7 -47L7 -47L4 -34L4 4Z'); fsAdesivo(c, [[haste, '#9AA8C0'], [cabo, v % 2 ? FS_AZ : FS_LAR]]);
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.beginPath(); [-5, 1, 7].forEach(x => { c.moveTo(x, 12); c.lineTo(x, 37); }); c.stroke(); },
+  ovo(c, v){ const P = [['#FE5000', '#FFD24D', '#FFFFFF'], ['#2F62E8', '#8FD3FF', '#FFFFFF'], ['#B65CE0', '#FFC2E8', '#FFF1A8'], ['#19A974', '#C9F7D9', '#FFE066'], ['#F2B705', '#FE5000', '#FFFFFF']][v % 5],
+      e = fsCam('M0 -45C21 -45 35 -10 35 10C35 32 19 46 0 46C-19 46 -35 32 -35 10C-35 -10 -21 -45 0 -45Z');
+    fsAdesivo(c, [[e, P[0]]], 7); c.save(); c.clip(e); c.fillStyle = P[1]; c.fillRect(-40, -8, 80, 24); c.strokeStyle = P[2]; c.lineWidth = 4.5; c.beginPath();
+    for (let i = 0; i <= 10; i++) c.lineTo(-40 + i * 8, i % 2 ? 9 : -1); c.stroke(); c.fillStyle = P[2];
+    if (v % 2) [[-16, 28], [0, 32], [16, 28], [-8, -22], [8, -22]].forEach(q => fsBola(c, q[0], q[1], 4));
+    else { c.fillRect(-40, 24, 80, 4); c.fillRect(-40, 32, 80, 3); c.fillRect(-40, -20, 80, 4); c.fillRect(-40, -28, 80, 3); }
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-15, -18, 6, 14, .4, 0, 7); c.fill(); c.strokeStyle = 'rgba(0,0,0,.14)'; c.lineWidth = 12; c.beginPath(); c.arc(-4, 4, 40, -.6, 2); c.stroke(); c.restore(); },
+  florzinha(c, v){ const k = ['#FFFFFF', '#FFD1E3', '#FFE9A8'][v % 3]; c.strokeStyle = 'rgba(160,60,110,.35)'; c.lineWidth = 3; for (let i = 0; i < 5; i++){ c.save(); c.rotate(i * Math.PI * .4); c.fillStyle = k; c.beginPath(); c.ellipse(0, -25, 15, 20, 0, 0, 7); c.fill(); c.stroke(); c.restore(); }
+    c.fillStyle = '#F2A900'; fsBola(c, 0, 0, 11); },
+  petala(c, v){ const P = [['#FFC1D8', '#E8447F'], ['#FFE0EC', '#F47CA8'], ['#FF9EB5', '#C81E5B']][v % 3], g = c.createLinearGradient(0, -44, 0, 44); g.addColorStop(0, P[0]); g.addColorStop(1, P[1]);
+    c.fillStyle = g; c.fill(fsCam('M-4 -42C2 -36 6 -44 14 -38C36 -22 26 20 0 44C-28 18 -34 -24 -4 -42Z')); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 3; c.stroke(fsCam('M0 34C-4 10 -2 -12 4 -28')); },
+  coracao(c, v){ const k = ['#E8447F', '#FF6B9A', FS_LAR][v % 3], p = fsCam('M0 42C-40 14 -46 -8 -40 -24C-32 -42 -8 -40 0 -20C8 -40 32 -42 40 -24C46 -8 40 14 0 42Z'); fsAdesivo(c, [[p, k]], 7);
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-22, -18, 7, 11, .6, 0, 7); c.fill(); },
+  mascara(c, v){ const P = [['#7A2BD1', '#FFC928', '#19B36B'], [FS_LAR, '#FFFFFF', FS_AZC], [FS_AZC, '#FFC928', '#FF4F9A']][v % 3], m = fsEspelho('M0 -4C10 -18 34 -22 48 -10C50 12 38 28 22 26C11 25 6 14 0 13Z'), ol = fsEspelho('M11 6C16 -5 31 -7 37 0C33 12 18 15 11 6Z');
+    [[-24, -.5, P[2]], [24, .5, P[2]], [-11, -.2, P[1]], [11, .2, P[1]], [0, 0, P[0]]].forEach(f => { c.save(); c.translate(f[0] * .7, -10); c.rotate(f[1]); c.fillStyle = f[2]; c.strokeStyle = '#FFFFFF'; c.lineWidth = 2.5; const q = fsCam('M0 4C-9 -10 -9 -28 0 -38C9 -28 9 -10 0 4Z'); c.fill(q); c.stroke(q); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -30); c.stroke(); c.restore(); });
+    fsAdesivo(c, [[m, P[0]]], 6); c.strokeStyle = P[1]; c.lineWidth = 3; c.stroke(ol); c.save(); c.globalCompositeOperation = 'destination-out'; c.fill(ol); c.restore();
+    c.fillStyle = P[1]; [[-41, 0], [41, 0], [0, 2], [-27, 20], [27, 20]].forEach(q => fsBola(c, q[0], q[1], 2.8)); },
+  serpentina(c, v){ const P = [['#FE5000', '#A83400'], ['#2F62E8', '#17389B'], ['#FFC928', '#B78700'], ['#FF4F9A', '#A81E5B'], ['#19B36B', '#0B6B3D']][v % 5]; c.lineCap = 'round'; c.lineWidth = 8;
+    for (let i = 0; i < 5; i++){ const y = -44 + i * 18; c.strokeStyle = P[1]; c.beginPath(); c.moveTo(15, y + 6); c.bezierCurveTo(17, y + 13, -15, y + 9, -15, y + 18); c.stroke(); }
+    for (let i = 0; i < 5; i++){ const y = -44 + i * 18; c.strokeStyle = P[0]; c.beginPath(); c.moveTo(-15, y); c.bezierCurveTo(-15, y + 9, 13, y - 3, 15, y + 6); c.stroke(); } },
+  balao(c, v, claro){ const P = [[FS_LAR, '#FF9A66', '#B83700'], [claro ? FS_AZ : FS_AZC, claro ? '#3F62D8' : '#8FB0FF', claro ? '#000D3D' : '#1A3FA8'], ['#FFFFFF', '#FFFFFF', '#C3CEE6']][v % 3], g = c.createRadialGradient(-12, -20, 3, 0, -6, 48);
+    g.addColorStop(0, P[1]); g.addColorStop(.45, P[0]); g.addColorStop(1, P[2]); const b = fsCam('M0 -48C24 -48 34 -28 34 -12C34 12 14 28 0 38C-14 28 -34 12 -34 -12C-34 -28 -24 -48 0 -48Z'), n = fsCam('M0 35L6 45L-6 45Z');
+    if (v % 3 === 2 && claro){ c.strokeStyle = '#8EA0C8'; c.lineWidth = 3; c.stroke(b); c.stroke(n); } c.fillStyle = P[2]; c.fill(n); c.fillStyle = g; c.fill(b);
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-14, -27, 6, 11, .5, 0, 7); c.fill(); }
+};
+const FS_CONF = { carnaval:['#FE5000', '#FFC928', '#2F62E8', '#19B36B', '#FF4F9A', '#7A2BD1'], aniv:['#FE5000', '#2F62E8', '#FFFFFF', '#FF9A66'] };
+// o que cai em cada data: [peça, variações, peso, tamanho mín., tamanho máx.]; 'papel' = confete
+const FS_CAI = {
+  neve:[['floco', 1, 8, 5, 12], ['cristal', 2, 3, 11, 19]],
+  carnaval:[['papel', 6, 9, 7, 11], ['serpentina', 5, 2, 38, 54], ['mascara', 3, 1, 42, 56]],
+  pascoa:[['ovo', 5, 4, 24, 36], ['florzinha', 3, 3, 14, 20]],
+  maes:[['petala', 3, 6, 14, 24], ['coracao', 3, 3, 14, 26]],
+  pais:[['gravata', 3, 3, 34, 46], ['bigode', 3, 3, 34, 46], ['chaveBoca', 2, 1, 34, 44], ['martelo', 1, 1, 36, 46], ['fenda', 2, 1, 34, 44]],
+  aniv:[['balao', 3, 3, 40, 58], ['papel', 4, 5, 7, 10]]
+};
+
+/* ---------- motor: uma tela por palco (o app usa uma; o laboratório, outra) ---------- */
+function fsMotor(palco, id, op){
+  op = op || {};
+  const cv = document.createElement('canvas'); cv.className = 'fs-tela'; cv.setAttribute('aria-hidden', 'true');
+  const c = cv.getContext && cv.getContext('2d'); if (!c) return null;
+  palco.appendChild(cv);
+  const M = { cv, id, W:0, H:0, D:1, L:[], fim:false, pausado:false, tempo:0, max:35, lento:0, raf:0, tm:0, sprites:{}, claro:null, faixa:op.faixa !== false, chuva:op.chuva === undefined ? 8000 : op.chuva, prox:0, coelho:null, proxCoelho:2500, conta:0, falta:0, espera:0, dormeAte:0 };
+  const tema = () => { const e = palco.closest && palco.closest('[data-tema]'); return !!e && e.dataset.tema === 'claro'; };
+  const sprite = (nome, v, tam) => { const t8 = Math.ceil(tam / 8), k = nome + v + '|' + t8; if (M.sprites[k]) return M.sprites[k];
+    const s = document.createElement('canvas'); s.width = s.height = Math.max(8, Math.ceil(t8 * 8 * M.D * 1.2)); const x = s.getContext('2d');
+    x.translate(s.width / 2, s.height / 2); x.scale(s.width / 120, s.width / 120); FS_PECAS[nome](x, v, M.claro); return M.sprites[k] = s; };
+  M.mede = () => { const r = op.area ? op.area() : { x:0, y:0, w:palco.clientWidth, h:palco.clientHeight }; if (!r || !(r.w > 0 && r.h > 0)) return false;
+    const D = Math.min(1.5, window.devicePixelRatio || 1); cv.style.left = r.x + 'px'; cv.style.top = r.y + 'px';
+    if (r.w !== M.W || r.h !== M.H || D !== M.D){ if (D !== M.D) M.sprites = {}; M.W = r.w; M.H = r.h; M.D = D; cv.style.width = r.w + 'px'; cv.style.height = r.h + 'px'; cv.width = Math.round(r.w * D); cv.height = Math.round(r.h * D); }
+    M.max = Math.round((celLargo() ? 60 : 35) / Math.pow(2, M.lento)); return true; };
+  // nasce uma peça (espalha = já no meio da tela, para a neve não começar vazia)
+  const nasce = espalha => { const T = FS_CAI[id], tot = T.reduce((s, t) => s + t[2], 0); let r = Math.random() * tot, t = T[0]; for (const x of T){ r -= x[2]; if (r <= 0){ t = x; break; } }
+    const s = fsAl(t[3], t[4]), sobe = t[0] === 'balao', neve = id === 'neve', leve = t[0] === 'papel' || t[0] === 'petala', k = (s - t[3]) / Math.max(1, t[4] - t[3]);
+    M.L.push({ q:t[0], v:Math.floor(Math.random() * t[1]), s, x:fsAl(0, M.W), y:espalha ? fsAl(0, M.H) : (sobe ? M.H + s : -s), f:fsAl(0, 6.3), a:neve || leve ? fsAl(0, 6.3) : fsAl(-.4, .4), fr:fsAl(.6, 1.4),
+      vy:neve ? 20 + k * 34 + (t[0] === 'cristal' ? 8 : 0) : (sobe ? -fsAl(38, 62) : fsAl(46, 82)), am:neve ? fsAl(6, 18) : fsAl(10, 26), gi:neve ? fsAl(-.5, .5) : (t[0] === 'papel' ? fsAl(-3, 3) : (t[0] === 'petala' ? fsAl(-1, 1) : 0)),
+      op:neve ? .5 + k * .4 : .94 }); };
+  const desenhaPeca = p => { const x = p.x + Math.sin(M.tempo / 1000 * p.fr + p.f) * p.am; c.save(); c.globalAlpha = p.op; c.translate(x, p.y);
+    if (p.q === 'papel'){ const C = FS_CONF[id]; let k = C[p.v % C.length]; if (k === '#FFFFFF' && M.claro) k = FS_AZ; c.rotate(p.a); c.scale(1, Math.cos(M.tempo / 1000 * 4 * p.fr + p.f)); c.fillStyle = k; c.fillRect(-p.s / 2, -p.s * .32, p.s, p.s * .64); }
+    else { if (p.q === 'balao'){ c.strokeStyle = M.claro ? 'rgba(60,70,110,.5)' : 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, p.s * .44); for (let i = 1; i <= 8; i++) c.lineTo(Math.sin(M.tempo / 420 + p.f + i * .7) * i * .55, p.s * .44 + i * p.s * .1); c.stroke(); }
+      c.rotate(p.q === 'petala' || id === 'neve' ? p.a : p.a + Math.sin(M.tempo / 900 * p.fr + p.f) * .28); if (p.q === 'petala') c.scale(.55 + .45 * Math.abs(Math.cos(M.tempo / 1100 * p.fr + p.f)), 1);
+      const im = sprite(p.q, p.v, p.s), w = p.s * 1.2; c.drawImage(im, -w / 2, -w / 2, w, w); }
+    c.restore(); };
+  /* fogos: foguete curto, explosão de vez em quando e a tela parada entre elas */
+  const FOGO = () => M.claro ? [['#FE5000', '#D98E00'], ['#001A72', '#2F62E8'], ['#C2185B', '#FE5000'], ['#0B7A3B', '#2F62E8']] : [['#FE5000', '#FFD24D'], ['#6F9BFF', '#FFFFFF'], ['#FFD24D', '#FFFFFF'], ['#FF7AA8', '#FFB48A']];
+  const foguete = () => { const y = M.H * fsAl(.13, .36); M.L.push({ q:'fog', x:M.W * fsAl(.28, .72), y0:Math.min(M.H * .62, y + M.H * .3), alvo:y, id:0, dur:850, cor:fsUm(FOGO()), tipo:fsUm(['flor', 'anel', 'chorao']), torto:fsAl(-14, 14) }); };
+  const explode = f => { const n = Math.max(12, Math.round((M.max - 1) * (M.salva > 1 ? .5 : 1))), R = Math.min(M.W * .44, M.H * .26, 170), g0 = fsAl(0, 1), ch = f.tipo === 'chorao';
+    for (let i = 0; i < n; i++){ const dentro = f.tipo === 'flor' ? i % 3 === 2 : (f.tipo === 'anel' && i % 4 === 3), ang = (i / n) * 6.2832 + g0 + (ch ? fsAl(-.08, .08) : 0), v = R * (dentro ? 1.25 : 2.5) * (ch ? fsAl(.6, 1.02) : fsAl(.95, 1.03));
+      M.L.push({ q:'fag', x:f.x, y:f.alvo, vx:Math.cos(ang) * v, vy:Math.sin(ang) * v, id:0, dur:(ch ? 2300 : 1650) * fsAl(.85, 1.1), cor:f.cor[dentro ? 1 : 0], cor2:f.cor[1], g:ch ? 105 : 58, h:[], n:ch ? 11 : 7 }); } };
+  const passoFogos = dt => { const L = M.L; M.L = [];
+    L.forEach(p => { p.id += dt; const s = dt / 1000;
+      if (p.q === 'fog'){ const k = Math.min(1, p.id / p.dur), e = 1 - Math.pow(1 - k, 2.2), y = p.y0 + (p.alvo - p.y0) * e; if (k >= 1){ explode(p); return; }
+        const g = c.createLinearGradient(0, y, 0, y + 46); g.addColorStop(0, p.cor[1]); g.addColorStop(1, 'rgba(255,160,60,0)'); c.strokeStyle = g; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, y); c.quadraticCurveTo(p.x + p.torto * .2, y + 20, p.x + p.torto * .1 * (1 - k), y + 46 * (1 - k * .6)); c.stroke(); M.L.push(p); return; }
+      if (p.id >= p.dur) return;
+      p.h.unshift(p.x, p.y); if (p.h.length > p.n * 2) p.h.length = p.n * 2;
+      const at = Math.exp(-2.5 * s); p.vx *= at; p.vy = p.vy * at + p.g * s; p.x += p.vx * s; p.y += p.vy * s;
+      const k = p.id / p.dur, al = k < .55 ? 1 : (1 - k) / .45, lw = 2.8 * (1 - k * .5); c.lineCap = 'round'; c.strokeStyle = p.cor;
+      let x = p.x, y = p.y; for (let i = 0; i < p.h.length; i += 2){ c.globalAlpha = al * (1 - i / p.h.length) * .8; c.lineWidth = lw * (1 - i / p.h.length * .7); c.beginPath(); c.moveTo(x, y); c.lineTo(p.h[i], p.h[i + 1]); c.stroke(); x = p.h[i]; y = p.h[i + 1]; }
+      c.globalAlpha = al * (k > .5 && Math.random() < .3 ? .35 : 1); c.fillStyle = p.cor2; fsBola(c, p.x, p.y, lw * .85); if (!M.claro){ c.globalAlpha = al * .22; c.fillStyle = p.cor; fsBola(c, p.x, p.y, lw * 2.6); }
+      c.globalAlpha = 1; M.L.push(p); });
+    if (M.falta > 0){ M.espera -= dt; if (M.espera <= 0){ foguete(); M.falta--; M.espera = 1500; } }
+    return M.L.length > 0 || M.falta > 0; };
+  /* Páscoa: o coelho espia no rodapé (a tela de desenho acaba antes da barra de menus) */
+  const coelho = dt => { if (!M.coelho){ M.proxCoelho -= dt; if (M.proxCoelho > 0) return; M.coelho = { x:M.W * fsAl(.2, .8), id:0 }; }
+    const B = M.coelho, T = 6500; B.id += dt; if (B.id > T){ M.coelho = null; M.proxCoelho = fsAl(16000, 26000); return; }
+    const ent = Math.min(1, B.id / 700), sai = Math.min(1, (T - B.id) / 450), e = Math.min(1 - Math.pow(1 - ent, 3), sai), t = B.id / 1000, ol = Math.sin(t * 1.3) * 3, pisca = (t % 2.1) > 1.98 ? .12 : 1, or = Math.sin(t * 5) * (t % 3 > 2.2 ? .12 : .03);
+    const ov = (x, y, a, b, k, r) => { c.fillStyle = k; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); if (r) c.stroke(); }, dois = f => [-1, 1].forEach(f), ct = '#7E8AA8';
+    c.save(); c.translate(B.x, M.H + 92 * (1 - e)); c.lineJoin = 'round'; c.strokeStyle = ct; c.lineWidth = 2;
+    dois(s => { c.save(); c.translate(s * 11, -44); c.rotate(s * .16 + or * s); ov(0, -20, 8, 23, '#FFFFFF', 1); ov(0, -18, 3.8, 15, '#FFB3CB'); c.restore(); });
+    ov(0, -26, 27, 25, '#FFFFFF', 1); dois(s => ov(s * 17, -20, 5, 3.4, '#FFD9E5')); dois(s => ov(s * 10 + ol, -30, 3.4, 4.6 * pisca, '#1D1F2A')); if (pisca === 1) dois(s => ov(s * 10 + ol + 1.2, -31.8, 1.3, 1.3, '#FFFFFF'));
+    const n = ol * .5; c.fillStyle = '#FF7AA2'; c.beginPath(); c.moveTo(n - 3.6, -23); c.lineTo(n + 3.6, -23); c.lineTo(n, -19); c.fill();
+    c.lineWidth = 1.5; c.beginPath(); c.moveTo(n, -19); c.lineTo(n, -16.5); c.moveTo(n - 6, -16); c.quadraticCurveTo(n - 2, -13, n, -16.5); c.quadraticCurveTo(n + 2, -13, n + 6, -16); c.stroke();
+    c.lineWidth = 2; dois(s => ov(s * 21, -4, 9, 7, '#FFFFFF', 1)); c.restore(); };
+  /* aniversário: bandeirinhas e a faixa "Lugar de quem faz" quando o app abre */
+  const faixa = () => { const T = 7500, t = M.tempo - 500; if (t < 0 || t > T) return; const k = Math.min(1, t / 700), b = 1.7, sai = Math.max(0, (t - T + 500) / 500), e = 1 + (b + 1) * Math.pow(k - 1, 3) + b * Math.pow(k - 1, 2) - sai * sai;
+    const w = Math.min(M.W - 56, 430), h = w < 330 ? 58 : 68, C = [FS_LAR, '#FFFFFF', FS_AZC], n = Math.max(8, Math.round(M.W / 46)), arco = u => -30 + 26 * (1 - Math.pow(2 * u - 1, 2)); c.save(); c.translate(M.W / 2, -120 + e * 154);
+    c.strokeStyle = M.claro ? '#8EA0C8' : '#FFFFFF'; c.lineWidth = 1.6; c.beginPath(); for (let i = 0; i <= 30; i++) c.lineTo(-M.W / 2 + M.W * i / 30, arco(i / 30)); c.stroke();
+    for (let i = 0; i < n; i++){ const u = (i + .5) / n; c.save(); c.translate(-M.W / 2 + M.W * u, arco(u)); c.rotate(Math.sin(M.tempo / 400 + i) * .1); c.fillStyle = C[i % 3]; c.beginPath(); c.moveTo(-11, 0); c.lineTo(11, 0); c.lineTo(0, 24); c.closePath(); c.fill(); if (M.claro && i % 3 === 1) c.stroke(); c.restore(); }
+    c.translate(0, 30); c.rotate(Math.sin(M.tempo / 700) * .008); c.fillStyle = '#A83400'; [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * (w / 2 - 16), 10); c.lineTo(s * (w / 2 + 22), 10); c.lineTo(s * (w / 2 + 11), 10 + h / 2 - 3); c.lineTo(s * (w / 2 + 22), h + 5); c.lineTo(s * (w / 2 - 16), h + 5); c.fill(); });
+    c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 12 * M.D; c.shadowOffsetY = 4 * M.D; c.fillStyle = FS_LAR; c.fill(fsArred(-w / 2, 0, w, h, 8)); c.shadowColor = 'transparent';
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; c.stroke(fsArred(-w / 2 + 5, 5, w - 10, h - 10, 5)); c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 13px Arial,Helvetica,sans-serif'; c.fillText('Parabéns, Loja do Mecânico!', 0, h * .29); let f = 30; do { f--; c.font = '800 ' + f + 'px Arial,Helvetica,sans-serif'; } while (f > 15 && c.measureText('Lugar de quem faz').width > w - 44); c.fillText('Lugar de quem faz', 0, h * .64); c.restore(); };
+  let ult = 0, acum = 0, nq = 0;
+  const quadro = agora => { M.raf = 0; if (M.fim || M.pausado) return; if (!cv.isConnected){ M.parar(); return; }
+    const d = agora - ult; if (ult && d < 31){ M.raf = requestAnimationFrame(quadro); return; }   // 30 quadros por segundo
+    // atrasou (média de 30 quadros): metade das peças
+    if (ult && d < 400){ acum += d; if (++nq >= 30){ if (acum / nq > 55 && M.lento < 2){ M.lento++; M.max = Math.max(8, Math.round(M.max / 2)); if (id !== 'fogos') M.L.length = Math.min(M.L.length, M.max); } acum = nq = 0; } }
+    const dt = Math.min(66, ult ? d : 33) * (typeof ANIM !== 'undefined' ? ANIM.vel : 1); ult = agora; M.tempo += dt; M.conta++;
+    const cl = tema(); if (cl !== M.claro){ M.claro = cl; M.sprites = {}; }
+    c.setTransform(M.D, 0, 0, M.D, 0, 0); c.clearRect(0, 0, M.W, M.H);
+    if (id === 'fogos'){ if (!passoFogos(dt)){ dorme(fsAl(25000, 40000)); return; } }
+    else {
+      const chove = M.tempo < M.chuva, alvo = id === 'neve' || chove ? M.max : Math.max(5, Math.round(M.max * .2)); M.prox -= dt;
+      if (M.L.length < alvo && M.prox <= 0){ nasce(false); M.prox = id === 'neve' ? 90 : (chove ? 5200 / M.max : 900); }
+      const s = dt / 1000; M.L = M.L.filter(p => { p.y += p.vy * s; p.a += p.gi * s; desenhaPeca(p); return p.vy > 0 ? p.y < M.H + p.s : p.y > -p.s * 1.6; });
+      if (id === 'pascoa') coelho(dt); if (id === 'aniv' && M.faixa) faixa();
+    }
+    M.raf = requestAnimationFrame(quadro); };
+  const anda = () => { if (M.fim || M.pausado || M.raf) return; ult = 0; acum = nq = 0; M.raf = requestAnimationFrame(quadro); };
+  const dorme = ms => { M.dormeAte = Date.now() + ms; clearTimeout(M.tm); M.tm = setTimeout(M.solta, ms); };
+  M.solta = () => { if (M.fim || M.pausado) return; M.salva = Math.random() < .5 ? 1 : 2; M.falta = M.salva; M.espera = 0; anda(); };
+  M.pausa = v => { if (M.fim || v === M.pausado) return; M.pausado = v; if (v){ if (M.raf) cancelAnimationFrame(M.raf); M.raf = 0; clearTimeout(M.tm); }
+    else if (id === 'fogos' && !M.L.length && !M.falta) dorme(Math.max(1500, M.dormeAte - Date.now())); else anda(); };
+  M.parar = () => { M.fim = true; if (M.raf) cancelAnimationFrame(M.raf); M.raf = 0; clearTimeout(M.tm); M.L = []; M.sprites = {}; cv.remove(); };
+  M.claro = tema(); M.mede();
+  if (id === 'neve') for (let i = 0; i < M.max * .7; i++) nasce(true);
+  if (id === 'fogos') dorme(op.jaVai ? 300 : 2500); else anda();
+  return M;
+}
+
+/* ---------- ligação com o app ---------- */
+const FS = { id:'', motor:null, previa:'', previaTm:0, pedido:0, t0:0, choveu:{}, obsPg:null, ro:null, vistos:new Set(), pager:null, ligado:false, diaTm:0 };
+const fsLigado = () => { try { return typeof mPref !== 'function' || mPref().festas !== false; } catch(e){ return true; } };
+const fsApp = () => { const b = document.getElementById('appM'); return b && !b.hidden && document.getElementById('mPager') ? b : null; };
+const fsParado = () => document.hidden || ['mPop', 'mMenu', 'mConq', 'm5s'].some(k => document.getElementById(k));
+const fsAgora = () => FS.previa || (fsLigado() ? fsQual(fsHoje()) : '');
+function fsNeveTira(){ if (FS.obsPg) FS.obsPg.disconnect(); if (FS.ro) FS.ro.disconnect(); FS.obsPg = FS.ro = FS.pager = null; FS.vistos.clear();
+  document.querySelectorAll('#mPager .fs-neve').forEach(e => { clearTimeout(e._tm); e.parentElement.classList.remove('fs-com'); e.remove(); }); }
+// um cálculo por quadro, só na página à vista
+function fsNevePede(){ if (FS.pedido) return; FS.pedido = requestAnimationFrame(() => { FS.pedido = 0; if (FS.id !== 'neve' || !FS.ro) return; const pg = document.querySelector('#mPager > .m-pg.ativa > .m-pg-in'); if (!pg || !pg.clientWidth) return;
+  try { const L = fsNeveCards(pg, FS.t0); FS.vistos.forEach(e => { if (!e.isConnected){ FS.ro.unobserve(e); FS.vistos.delete(e); } });
+    [pg].concat(L).forEach(e => { if (!FS.vistos.has(e)){ FS.vistos.add(e); FS.ro.observe(e); } }); } catch(e){ fsNeveTira(); } }); }
+function fsNeveLiga(){ const pager = document.getElementById('mPager'); if (FS.pager === pager) return; fsNeveTira(); FS.pager = pager;
+  const minha = n => n.nodeType === 1 && n.classList.contains('fs-neve');
+  FS.obsPg = new MutationObserver(ms => { if (ms.some(m => m.type === 'attributes' || Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(n => !minha(n)))) fsNevePede(); });
+  pager.querySelectorAll(':scope > .m-pg').forEach(s => { FS.obsPg.observe(s, { attributes:true, attributeFilter:['class'] }); if (s.firstElementChild) FS.obsPg.observe(s.firstElementChild, { childList:true }); });
+  FS.ro = new ResizeObserver(() => fsNevePede());   // card que abre, fecha ou muda de tamanho
+  fsNevePede(); }
+function fsAtualiza(){
+  if (!fsPode()) return;
+  const box = fsApp(), id = box ? fsAgora() : '';
+  if (id !== FS.id){ if (FS.motor){ FS.motor.parar(); FS.motor = null; } if (FS.id === 'neve') fsNeveTira(); FS.id = id; if (id === 'neve') FS.t0 = Date.now(); }
+  if (!id) return;
+  if (id === 'neve') fsNeveLiga();
+  if (FS.motor && (fsReduz() || !FS.motor.cv.isConnected)){ FS.motor.parar(); FS.motor = null; }   // o app foi montado de novo
+  if (fsReduz()) return;
+  const parado = fsParado();
+  if (!FS.motor && !parado){ const ja = !FS.previa && FS.choveu[id]; if (!FS.previa) FS.choveu[id] = true;   // a chuva da entrada é uma vez só
+    FS.motor = fsMotor(box, id, { area(){ const p = document.getElementById('mPager'); return p && { x:p.offsetLeft, y:p.offsetTop, w:p.clientWidth, h:p.clientHeight }; }, chuva:ja ? 0 : 8000, faixa:!ja, jaVai:!!FS.previa }); }
+  if (FS.motor){ FS.motor.mede(); FS.motor.pausa(parado); }
+}
+function fsViraDia(){ clearTimeout(FS.diaTm); FS.diaTm = setTimeout(() => { fsAtualiza(); fsViraDia(); }, fsAteMeiaNoite() + 1500); }
+function fsInicia(){
+  if (FS.ligado || typeof document === 'undefined' || !fsPode()) return; const box = document.getElementById('appM'); if (!box) return; FS.ligado = true;
+  const minha = n => n.nodeType === 1 && n.classList.contains('fs-tela');
+  new MutationObserver(ms => { if (ms.some(m => m.type === 'attributes' || Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(n => !minha(n)))) fsAtualiza(); })
+    .observe(box, { childList:true, attributes:true, attributeFilter:['hidden', 'data-fonte'] });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fsViraDia(); fsAtualiza(); });
+  window.addEventListener('pageshow', () => fsAtualiza()); window.addEventListener('resize', () => { fsAtualiza(); if (FS.id === 'neve') fsNevePede(); });
+  fsViraDia(); fsAtualiza();
+}
+/* ---------- Meu perfil ---------- */
+// a chave e, só para o Mestre (fora do teste de perfil), a lista "Ver um efeito"; chave = a função do menu.js que monta uma chave
+function fsLinhaPerfil(chave){
+  let h = chave('festas', fsLigado(), 'Efeitos de datas especiais', 'Neve, fogos e datas comemorativas na tela');
+  if (S.sessao && S.sessao.perfil === 'mestre' && !S.simulando) h += `<span class="m-meu-lb">Ver um efeito</span><div class="fs-ver">${Object.keys(FS_NOMES).map(k => `<button type="button" class="m-btn2 press" data-acao="pref" data-pref="festaVer" data-v="${k}">${FS_NOMES[k]}</button>`).join('')}</div>` +
+    `<span class="m-sub">Mostra por 30 segundos, só para você.${FS_ANIV_LDM ? '' : ' O aniversário LDM ainda está sem data: por enquanto só aparece aqui.'}</span>`;
+  return h;
+}
+function fsPrefMuda(){ const v = !fsLigado(); mPrefGrava(p => { p.festas = v; }); if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true); fsAtualiza(); }
+// mostra um efeito por 30 s sem gravar nada
+function fsPrevia(id){
+  if (!FS_NOMES[id]) return false;
+  clearTimeout(FS.previaTm); if (FS.motor){ FS.motor.parar(); FS.motor = null; } if (FS.id === 'neve') fsNeveTira(); FS.id = '';
+  FS.previa = id; if (typeof celPopFecha === 'function') celPopFecha(); if (typeof celMenuFecha === 'function' && document.getElementById('mMenu')) celMenuFecha();
+  fsAtualiza(); FS.previaTm = setTimeout(() => { FS.previa = ''; fsAtualiza(); }, 30000);
+  if (typeof mToast === 'function') mToast(fsReduz() && id !== 'neve' ? 'O aparelho está com "reduzir movimento" ligado: este efeito não aparece.' : 'Prévia: ' + FS_NOMES[id] + ', por 30 segundos.', true);
+  return true;
+}
+/* ---------- laboratório de animações ---------- */
+if (typeof animRegistra === 'function') Object.keys(FS_NOMES).forEach(id => animRegistra({ id:'fs-' + id, cat:'Datas especiais', nome:'Data especial: ' + FS_NOMES[id],
+  desc:{ neve:'Flocos caindo e a neve se juntando em cima dos cards.', fogos:'Foguetes que explodem de vez em quando.', carnaval:'Confete, serpentina e máscaras.', pascoa:'Ovos decorados e o coelho espiando.', maes:'Pétalas e corações.', pais:'Gravatas, bigodes e ferramentas.', aniv:'Balões, confete e a faixa "Lugar de quem faz".' }[id],
+  roda: c => { if (!c.palco) return null; const el = document.createElement('div'); el.className = 'efx-tela fs-lab'; c.palco.appendChild(el);
+    if (id === 'neve'){ el.innerHTML = '<div class="fs-lab-pg">' + ['Acuracidade', 'Andamento', 'Liga do ciclo'].map(t => `<div class="m-card"><b>${t}</b><span>Card de demonstração</span></div>`).join('') + '</div>'; if (fsPode()) fsNeveCards(el.firstElementChild, Date.now()); }
+    const M = fsReduz() || !fsPode() ? null : fsMotor(el, id, { jaVai:true }); return { parar(){ if (M) M.parar(); el.remove(); } }; } }));
+fsInicia();
 /*CEL-JS-FIM*/
 })();
 </script>
