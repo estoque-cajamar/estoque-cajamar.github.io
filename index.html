@@ -13460,6 +13460,8 @@ function esqToucaPoe(E){
      borda (o coelho da Páscoa, o vampiro…); fora a neve, as peças vêm em grupinhos, com pausa entre eles, sem a chuva do começo.
    - Liga sozinho quando o app abre (observa o #appM). Preferência por aparelho: mPref().festas (ligado por padrão).
    - Fase 164 (24/12/2026): cada data tem também um desenho fixo num canto (fsFixo): árvore, relógio, cesta, fogueira…
+   - Fogos (pedido de "frequência maior"): um foguete a cada 7 a 12 s (5 a 8 na virada, fsVirada), cerca de 1 em 4 vezes em dupla;
+     no máximo 2 no ar no celular e 3 no computador, na metade de cima, sem clarão; entre um e outro o laço dorme.
    - "Reduzir movimento": sem a tela de desenho; ficam a neve nos cards e o desenho fixo, parados. Sem canvas, nada acontece e nada quebra. */
 const FS_ANIV_LDM = '10-10';   // aniversário da Loja do Mecânico, 'MM-DD' (vazio = desligado)
 const FS_NOMES = { neve:'Neve', fogos:'Fogos', carnaval:'Carnaval', pascoa:'Páscoa', maes:'Dia das Mães', pais:'Dia dos Pais', aniv:'Aniversário LDM', junina:'Festa Junina', halloween:'Halloween' };
@@ -13499,6 +13501,9 @@ function fsHoje(d){ try { const p = {}; new Intl.DateTimeFormat('en-US', { timeZ
 // quanto falta para a meia-noite de São Paulo (ms)
 function fsAteMeiaNoite(d){ try { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone:'America/Sao_Paulo', hourCycle:'h23', hour:'2-digit', minute:'2-digit', second:'2-digit' }).formatToParts(d || new Date()).forEach(x => { p[x.type] = +x.value; });
   return Math.max(1000, 864e5 - ((p.hour % 24) * 3600 + p.minute * 60 + p.second) * 1000); } catch(e){ return 36e5; } }
+
+// a virada do Ano-Novo (fogos mais seguidos): de 31/12 às 23:59 até o fim de 01/01, hora de São Paulo
+const fsVirada = d => { const md = fsHoje(d).slice(5); return md === '01-01' || (md === '12-31' && fsAteMeiaNoite(d) <= 60000); };
 
 /* ---------- neve nos cards ---------- */
 const fsReduz = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } };
@@ -13789,10 +13794,10 @@ function fsMotor(palco, id, op){
   const cv = document.createElement('canvas'); cv.className = 'fs-tela'; cv.setAttribute('aria-hidden', 'true');
   const c = cv.getContext && cv.getContext('2d'); if (!c) return null;
   palco.appendChild(cv);
-  const M = { cv, id, W:0, H:0, D:1, L:[], fim:false, pausado:false, tempo:0, max:35, lento:0, raf:0, tm:0, sprites:{}, claro:null, faixa:op.faixa !== false, conta:0, prox:0, dormiu:0, fig:null, morcego:null, grupo:0, volta:0, lado:Math.random() < .5, raio:null };
+  const M = { cv, id, W:0, H:0, D:1, L:[], fim:false, pausado:false, tempo:0, max:35, lento:0, raf:0, tm:0, sprites:{}, claro:null, faixa:op.faixa !== false, conta:0, prox:0, dormiu:0, fig:null, morcego:null, nf:0, dupla:false, ult:null, grupo:0, volta:0, lado:Math.random() < .5, raio:null };
   // agenda (em ms do relógio do motor): figura, grupo de peças, fogos, relâmpago e morcego. Na prévia, tudo mais cedo
   const pv = !!op.previa, desde = Date.now() - FS.figEm, noiteB = id === 'halloween';
-  M.ag = { fig:pv ? 1500 : Math.max(4000, 40000 - desde), peca:id === 'neve' || id === 'fogos' ? Infinity : (pv ? 3000 : 9000), fogo:id === 'fogos' ? (pv ? 600 : 2500) : Infinity, raio:noiteB ? (pv ? 5000 : fsAl(20000, 40000)) : Infinity, morc:noiteB ? (pv ? 9000 : 13000) : Infinity };
+  M.ag = { fig:pv ? 1500 : Math.max(4000, 40000 - desde), peca:id === 'neve' || id === 'fogos' ? Infinity : (pv ? 3000 : 9000), fogo:id === 'fogos' ? (pv ? 600 : 1500) : Infinity, raio:noiteB ? (pv ? 5000 : fsAl(20000, 40000)) : Infinity, morc:noiteB ? (pv ? 9000 : 13000) : Infinity };
   const tema = () => { const e = palco.closest && palco.closest('[data-tema]'); return !!e && e.dataset.tema === 'claro'; };
   const sprite = (nome, v, tam) => { const t8 = Math.ceil(tam / 8), k = nome + v + '|' + t8; if (M.sprites[k]) return M.sprites[k];
     const s = document.createElement('canvas'); s.width = s.height = Math.max(8, Math.ceil(t8 * 8 * M.D * 1.2)); const x = s.getContext('2d');
@@ -13813,19 +13818,27 @@ function fsMotor(palco, id, op){
       c.rotate(p.q === 'petala' || id === 'neve' ? p.a : p.a + Math.sin(M.tempo / 900 * p.fr + p.f) * .28); if (p.q === 'petala') c.scale(.55 + .45 * Math.abs(Math.cos(M.tempo / 1100 * p.fr + p.f)), 1);
       const im = sprite(p.q, p.v, p.s), w = p.s * 1.2; c.drawImage(im, -w / 2, -w / 2, w, w); }
     c.restore(); };
-  /* fogos: foguete curto, explosão de vez em quando e a tela parada entre elas */
+  /* fogos: foguete curto, explosão e a tela parada até o próximo */
   const FOGO = () => M.claro ? [['#FE5000', '#D98E00'], ['#001A72', '#2F62E8'], ['#C2185B', '#FE5000'], ['#0B7A3B', '#2F62E8']] : [['#FE5000', '#FFD24D'], ['#6F9BFF', '#FFFFFF'], ['#FFD24D', '#FFFFFF'], ['#FF7AA8', '#FFB48A']];
-  const foguete = () => { const y = M.H * fsAl(.13, .36); M.L.push({ q:'fog', x:M.W * fsAl(.28, .72), y0:Math.min(M.H * .62, y + M.H * .3), alvo:y, id:0, dur:850, cor:fsUm(FOGO()), tipo:fsUm(['flor', 'anel', 'chorao']), torto:fsAl(-14, 14) }); };
-  const explode = f => { const n = Math.max(12, M.max - 1), R = Math.min(M.W * .44, M.H * .26, 170), g0 = fsAl(0, 1), ch = f.tipo === 'chorao';
+  // cor e tipo nunca repetem os do anterior; par = o 2º da dupla: menor e do outro lado. Tudo na metade de cima
+  const foguete = par => { const C = FOGO(), u0 = M.ult || {}, i = fsUm([0, 1, 2, 3].filter(n => n !== u0.i)), tipo = fsUm(['flor', 'anel', 'chorao'].filter(n => n !== u0.tipo)),
+      u = par ? (u0.u < .5 ? fsAl(.76, .84) : fsAl(.16, .24)) : fsAl(.2, .8), y = M.H * fsAl(.12, tipo === 'chorao' ? .2 : .29); M.ult = { i, tipo, u };
+    M.L.push({ q:'fog', g:++M.nf, x:M.W * u, y0:Math.min(M.H * .5, y + M.H * .25), alvo:y, id:0, dur:850, cor:C[i], tipo, tam:par ? fsAl(.5, .7) : fsAl(.6, 1), torto:fsAl(-14, 14) }); };
+  const explode = f => { const ch = f.tipo === 'chorao', n = Math.max(12, Math.round((M.max - 1) * Math.min(1, f.tam + .1))), R = Math.min(M.W * .38, M.H * .2, 150) * f.tam * (ch ? .85 : 1), g0 = fsAl(0, 1);
     for (let i = 0; i < n; i++){ const dentro = f.tipo === 'flor' ? i % 3 === 2 : (f.tipo === 'anel' && i % 4 === 3), ang = (i / n) * 6.2832 + g0 + (ch ? fsAl(-.08, .08) : 0), v = R * (dentro ? 1.25 : 2.5) * (ch ? fsAl(.6, 1.02) : fsAl(.95, 1.03));
-      M.L.push({ q:'fag', x:f.x, y:f.alvo, vx:Math.cos(ang) * v, vy:Math.sin(ang) * v, id:0, dur:(ch ? 2300 : 1650) * fsAl(.85, 1.1), cor:f.cor[dentro ? 1 : 0], cor2:f.cor[1], g:ch ? 105 : 58, h:[], n:ch ? 11 : 7 }); } };
+      M.L.push({ q:'fag', g:f.g, x:f.x, y:f.alvo, vx:Math.cos(ang) * v, vy:Math.sin(ang) * v, id:0, dur:(ch ? 2000 : 1500) * fsAl(.85, 1.1), cor:f.cor[dentro ? 1 : 0], cor2:f.cor[1], g2:ch ? 105 : 58, h:[], n:ch ? 11 : 7 }); } };
+  // a agenda: teto de foguetes no ar (2 no celular, 3 no computador); em aparelho lento não há dupla
+  const lancaFogo = () => { if (M.tempo < M.ag.fogo) return;
+    if (new Set(M.L.map(p => p.g)).size >= (celLargo() ? 3 : 2)){ M.ag.fogo = M.tempo + 500; return; }
+    const par = M.dupla; M.dupla = !par && !M.lento && Math.random() < .25; foguete(par);
+    M.ag.fogo = M.tempo + (M.dupla ? fsAl(400, 800) : (fsVirada() ? fsAl(5000, 8000) : fsAl(7000, 12000))); };
   const passoFogos = dt => { const L = M.L; M.L = [];
     L.forEach(p => { p.id += dt; const s = dt / 1000;
       if (p.q === 'fog'){ const k = Math.min(1, p.id / p.dur), e = 1 - Math.pow(1 - k, 2.2), y = p.y0 + (p.alvo - p.y0) * e; if (k >= 1){ explode(p); return; }
         const g = c.createLinearGradient(0, y, 0, y + 46); g.addColorStop(0, p.cor[1]); g.addColorStop(1, 'rgba(255,160,60,0)'); c.strokeStyle = g; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, y); c.quadraticCurveTo(p.x + p.torto * .2, y + 20, p.x + p.torto * .1 * (1 - k), y + 46 * (1 - k * .6)); c.stroke(); M.L.push(p); return; }
       if (p.id >= p.dur) return;
       p.h.unshift(p.x, p.y); if (p.h.length > p.n * 2) p.h.length = p.n * 2;
-      const at = Math.exp(-2.5 * s); p.vx *= at; p.vy = p.vy * at + p.g * s; p.x += p.vx * s; p.y += p.vy * s;
+      const at = Math.exp(-2.5 * s); p.vx *= at; p.vy = p.vy * at + p.g2 * s; p.x += p.vx * s; p.y += p.vy * s;
       const k = p.id / p.dur, al = k < .55 ? 1 : (1 - k) / .45, lw = 2.8 * (1 - k * .5); c.lineCap = 'round'; c.strokeStyle = p.cor;
       let x = p.x, y = p.y; for (let i = 0; i < p.h.length; i += 2){ c.globalAlpha = al * (1 - i / p.h.length) * .8; c.lineWidth = lw * (1 - i / p.h.length * .7); c.beginPath(); c.moveTo(x, y); c.lineTo(p.h[i], p.h[i + 1]); c.stroke(); x = p.h[i]; y = p.h[i + 1]; }
       c.globalAlpha = al * (k > .5 && Math.random() < .3 ? .35 : 1); c.fillStyle = p.cor2; fsBola(c, p.x, p.y, lw * .85); if (!M.claro){ c.globalAlpha = al * .22; c.fillStyle = p.cor; fsBola(c, p.x, p.y, lw * 2.6); }
@@ -13866,7 +13879,7 @@ function fsMotor(palco, id, op){
     const dt = Math.min(66, ult ? d : 33) * (typeof ANIM !== 'undefined' ? ANIM.vel : 1); ult = agora; M.tempo += dt; M.conta++;
     const cl = tema(); if (cl !== M.claro){ M.claro = cl; M.sprites = {}; }
     c.setTransform(M.D, 0, 0, M.D, 0, 0); c.clearRect(0, 0, M.W, M.H);
-    if (id === 'fogos'){ if (M.tempo >= M.ag.fogo){ foguete(); M.ag.fogo = M.tempo + fsAl(30000, 45000); } passoFogos(dt); }
+    if (id === 'fogos'){ lancaFogo(); passoFogos(dt); }
     else {
       if (id === 'neve'){ if (M.L.length < M.max && M.tempo >= M.prox){ nasce(false); M.prox = M.tempo + 90; } }   // a neve cai sem parar
       else if (M.tempo >= M.ag.peca){ if (!M.grupo){ M.grupo = celLargo() ? 5 : 3; M.volta = M.tempo + fsAl(18000, 30000); } if (M.L.length < M.max) nasce(false); M.grupo--; M.ag.peca = M.grupo ? M.tempo + fsAl(800, 1300) : M.volta; }   // um grupinho por vez
@@ -14027,7 +14040,7 @@ function fsPrevia(id){
 }
 /* ---------- laboratório de animações ---------- */
 if (typeof animRegistra === 'function') Object.keys(FS_NOMES).forEach(id => animRegistra({ id:'fs-' + id, cat:'Datas especiais', nome:'Data especial: ' + FS_NOMES[id],
-  desc:{ neve:'Flocos, a neve se juntando em cima dos cards e o boneco de neve. Fixo: a árvore de Natal.', fogos:'Fogos de vez em quando e as taças brindando o ano novo. Fixo: o relógio.', carnaval:'A máscara de plumas, confete e serpentina. Fixo: enfeites pendurados.', pascoa:'O coelho espiando e ovos decorados. Fixo: a cesta de ovos.', maes:'O buquê de rosas, pétalas e corações. Fixo: o coração que pulsa.', pais:'O bigode que desce por um fio, gravatas e ferramentas. Fixo: a caixa de ferramentas.', aniv:'O bolo com velas, balões e a faixa "Lugar de quem faz". Fixo: o presente.', junina:'O espantalho, bandeirinhas e balões juninos. Fixo: a fogueira.', halloween:'O vampiro, o morcego e o relâmpago. Fixo: as velas.' }[id],
+  desc:{ neve:'Flocos, a neve se juntando em cima dos cards e o boneco de neve. Fixo: a árvore de Natal.', fogos:'Fogos a cada poucos segundos (mais seguidos na virada) e as taças brindando o ano novo. Fixo: o relógio.', carnaval:'A máscara de plumas, confete e serpentina. Fixo: enfeites pendurados.', pascoa:'O coelho espiando e ovos decorados. Fixo: a cesta de ovos.', maes:'O buquê de rosas, pétalas e corações. Fixo: o coração que pulsa.', pais:'O bigode que desce por um fio, gravatas e ferramentas. Fixo: a caixa de ferramentas.', aniv:'O bolo com velas, balões e a faixa "Lugar de quem faz". Fixo: o presente.', junina:'O espantalho, bandeirinhas e balões juninos. Fixo: a fogueira.', halloween:'O vampiro, o morcego e o relâmpago. Fixo: as velas.' }[id],
   roda: c => { if (!c.palco) return null; const el = document.createElement('div'); el.className = 'efx-tela fs-lab'; c.palco.appendChild(el);
     if (id === 'neve'){ el.innerHTML = '<div class="fs-lab-pg">' + ['Acuracidade', 'Andamento', 'Liga do ciclo'].map(t => `<div class="m-card"><b>${t}</b><span>Card de demonstração</span></div>`).join('') + '</div>'; if (fsPode()) fsNeveCards(el.firstElementChild, Date.now()); }
     el.appendChild(fsFixoCria(id, c.palco.clientWidth));
