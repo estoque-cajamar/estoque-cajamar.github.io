@@ -13354,46 +13354,50 @@ function avatarHtml(p){
 }
 
 /* ---------- o desenho ----------
-   SVG próprio. Medidas em volta do meio da barra (0, 0), que vai de −104 a 104. A ponta e o pompom ficam num grupo à parte
+   SVG próprio. Medidas em volta do meio da barra (0, 0), que vai de −98 a 98. A ponta e o pompom ficam num grupo à parte
    (.esq-touca-ponta), que balança preso na dobra (touca.css). */
 const TOUCA_BARRA = (() => { const n = (a, b, r) => `<circle cx="${a}" cy="${b}" r="${r}"/>`, arco = x => Math.round(x * x * 0.0032); let cima = '', baixo = '';
-  for (let i = 0; i <= 12; i++){ const x = -102 + i * 17;   // a barra faz um arco em volta da testa
-    cima += n(x, arco(x) - 8, 15 + (i * 5) % 4); if (i < 12) baixo += n(x + 8, arco(x + 8) + 7, 13 + (i * 7) % 4); }
+  for (let i = 0; i <= 14; i++){ const x = -98 + i * 14;   // a barra faz um arco em volta da testa
+    cima += n(x, arco(x) - 4, 10 + (i * 5) % 3); if (i < 14) baixo += n(x + 7, arco(x + 7) + 6, 9 + (i * 7) % 3); }
   return baixo + cima; })();
 function toucaSVG(u){
   const g = u + 'tc', grad = (id, cx, cy, r, cores) => `<radialGradient id="${g}${id}" cx="${cx}" cy="${cy}" r="${r}">` + cores.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('') + `</radialGradient>`;
-  return `<defs>` + grad('v', '.36', '.3', '.85', [[0, '#FF5A4D'], [0.38, '#E0201F'], [0.75, '#B10F17'], [1, '#7A0810']]) +
+  return `<defs>` + grad('v', '.36', '.25', '.85', [[0, '#FF5A4D'], [0.38, '#E0201F'], [0.75, '#B10F17'], [1, '#7A0810']]) +
       grad('p', '.45', '.12', '1', [[0, '#F23A33'], [0.5, '#C4141A'], [1, '#7A0810']]) +
       grad('b', '.38', '.28', '.8', [[0, '#FFFFFF'], [0.55, '#F3F5FA'], [1, '#C3CBDB']]) + `</defs>` +
     // a sombra da touca no cabelo
-    `<path d="M-106 34Q0 -2 106 34L104 50Q0 20 -104 50Z" fill="#1A0B08" opacity=".3"/>` +
-    // a copa, com a dobra caindo para o lado
-    `<path d="M-100 26C-108 -46 -72 -122 -4 -136C40 -145 84 -124 98 -84C106 -58 104 -16 100 26Q0 -10 -100 26Z" fill="url(#${g}v)" stroke="#5E070D" stroke-width="3"/>` +
-    `<path d="M-78 -18C-74 -66 -46 -104 -8 -114C-34 -90 -50 -56 -54 -18Z" fill="#FF8A7A" opacity=".38"/>` +
-    `<path d="M10 -22C26 -58 50 -82 84 -92M52 -18C62 -42 76 -58 96 -66" fill="none" stroke="#7A0810" stroke-width="5" stroke-linecap="round" opacity=".45"/>` +
+    `<path d="M-100 32Q0 0 100 32L98 46Q0 16 -98 46Z" fill="#1A0B08" opacity=".32"/>` +
+    // a copa, baixa e assentada, com a dobra caindo para o lado
+    `<path d="M-95 26C-101 -18 -74 -72 -20 -86C24 -95 66 -84 84 -56C95 -36 96 -8 95 26Q0 -6 -95 26Z" fill="url(#${g}v)" stroke="#5E070D" stroke-width="3"/>` +
+    `<path d="M-77 -8C-73 -38 -52 -62 -24 -70C-44 -52 -54 -32 -57 -10Z" fill="#FF8A7A" opacity=".38"/>` +
+    `<path d="M4 -14C16 -36 34 -50 62 -58M44 -12C52 -28 64 -38 82 -44" fill="none" stroke="#7A0810" stroke-width="4" stroke-linecap="round" opacity=".4"/>` +
     // a ponta e o pompom
-    `<g transform="translate(62 -104)"><g class="esq-touca-ponta"><path d="M-34 -27C14 -34 60 -6 74 62C76 74 60 82 52 72C40 36 22 22 -10 24C-30 22 -48 -8 -34 -27Z" fill="url(#${g}p)" stroke="#5E070D" stroke-width="3" stroke-linejoin="round"/>` +
-      `<path d="M-14 -18C18 -20 44 0 56 34" fill="none" stroke="#FF8A7A" stroke-width="8" stroke-linecap="round" opacity=".45"/>` +
-      `<g fill="url(#${g}b)" stroke="#AEB8CB"><circle cx="50" cy="80" r="14"/><circle cx="80" cy="78" r="14"/><circle cx="56" cy="98" r="14"/><circle cx="76" cy="97" r="14"/><circle cx="65" cy="70" r="14"/></g>` +
-      `<circle cx="65" cy="85" r="21" fill="url(#${g}b)"/></g></g>` +
+    `<g transform="translate(50 -66)"><g class="esq-touca-ponta"><path d="M-34 -18C8 -25 46 -8 60 44C62 54 48 60 42 52C32 28 16 15 -10 17C-28 16 -46 -4 -34 -18Z" fill="url(#${g}p)" stroke="#5E070D" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="M-14 -11C12 -13 34 2 45 26" fill="none" stroke="#FF8A7A" stroke-width="6" stroke-linecap="round" opacity=".45"/>` +
+      `<g fill="url(#${g}b)" stroke="#AEB8CB"><circle cx="42" cy="56" r="10"/><circle cx="64" cy="55" r="10"/><circle cx="46" cy="70" r="10"/><circle cx="61" cy="69" r="10"/><circle cx="53" cy="50" r="10"/></g>` +
+      `<circle cx="53" cy="60" r="15" fill="url(#${g}b)"/></g></g>` +
     // a barra felpuda: tufos com contorno, o miolo claro por cima e os risquinhos do pelo
     `<g fill="url(#${g}b)" stroke="#AEB8CB" stroke-width="1.5">${TOUCA_BARRA}</g>` +
-    `<path d="M-100 28Q0 -10 100 28" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" opacity=".75"/>` +
-    `<path d="M-84 34q8 5 15 -1M-40 20q8 5 15 -1M8 15q8 5 15 0M52 23q8 5 15 1M-62 14q6 -6 13 -4M-14 5q7 -6 14 -3M34 8q7 -5 13 -1M76 20q6 -4 11 1" fill="none" stroke="#B4BED0" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`;
+    `<path d="M-96 30Q0 -29 96 30" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity=".7"/>` +
+    `<path d="M-80 26q6 4 12 -1M-38 11q6 4 12 -1M6 7q6 4 12 0M50 14q6 4 12 1M-60 8q5 -5 11 -3M-14 -2q6 -5 12 -2M32 1q6 -4 11 -1M74 13q5 -3 9 1" fill="none" stroke="#B4BED0" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
 }
 let TOUCA_N = 0;
-const toucaIcone = () => `<svg class="touca-ic" viewBox="-128 -166 300 236" aria-hidden="true">${toucaSVG('ti' + (++TOUCA_N))}</svg>`;
+const toucaIcone = () => `<svg class="touca-ic" viewBox="-118 -112 248 172" aria-hidden="true">${toucaSVG('ti' + (++TOUCA_N))}</svg>`;
 /* o encaixe na cabeça: a origem do osso é o pescoço e ay = quanto a cabeça sobe a partir dele. Na mecânica a touca desce um
-   pouco (o topo da imagem é o rabo de cavalo) e na pose da solda ela vai menor, em cima da máscara levantada. O topo fica
-   dentro do 1,1 × altura do enquadramento de esqLigaArs. */
-const TOUCA_POS = { m: { x: 1, k: 0.715, s: 1.09 }, f: { x: 5, k: 0.67, s: 1.06 }, solda: { x: 3, k: 0.885, s: 0.72 } };
+   pouco (o topo da imagem é o rabo de cavalo) e na pose da solda ela vai menor, em cima da máscara levantada.
+   Proporção revista (Bruno, 24/12/2026: "parece muito grande para o personagem"): a barra tem a largura do cabelo e a copa é
+   mais baixa que ele. Para o cabelo não furar a copa, o que ficaria acima da barra é recortado (o cabelo "entra" na touca);
+   na mecânica, o rabo de cavalo continua inteiro, saindo por trás. */
+const TOUCA_POS = { m: { x: -1, k: 0.755, s: 0.94 }, f: { x: 6, k: 0.70, s: 0.92 }, solda: { x: 3, k: 0.92, s: 0.70 } };
 // preenche (ou esvazia) o grupo .esq-touca, a última camada do osso da cabeça; E.touca = com touca
 function esqToucaPoe(E){
   const g = E.svg.querySelector('.esq-touca'), c = E.rig.partes.cabeca; if (!g) return;
-  if (!E.touca || !c){ g.innerHTML = ''; return; }
-  const P = TOUCA_POS[E.rig.mao && E.rig.mao.id === 'solda' ? 'solda' : /^f/.test(E.rig.base || E.rig.id) ? 'f' : 'm'];
-  g.setAttribute('transform', `translate(${P.x} ${esqN(-c.ay * P.k)}) scale(${P.s})`);
-  g.innerHTML = toucaSVG(E.u);
+  const tipo = E.rig.mao && E.rig.mao.id === 'solda' ? 'solda' : /^f/.test(E.rig.base || E.rig.id) ? 'f' : 'm', on = !!(E.touca && c), corta = on && tipo !== 'solda', id = E.u + 'tcc';
+  E.svg.querySelectorAll('.esq-olho-ab,.esq-olho-fe').forEach(im => { if (corta) im.setAttribute('clip-path', `url(#${id})`); else im.removeAttribute('clip-path'); });
+  if (!on){ g.innerHTML = ''; return; }
+  const P = TOUCA_POS[tipo], tr = `translate(${P.x} ${esqN(-c.ay * P.k)}) scale(${P.s})`;
+  g.setAttribute('transform', tr);
+  g.innerHTML = (corta ? `<defs><clipPath id="${id}"><path transform="${tr}" d="M-250 200Q0 -200 250 200V900H-250Z${tipo === 'f' ? 'M-300 -300H-28V900H-300Z' : ''}"/></clipPath></defs>` : '') + toucaSVG(E.u);
 }
 /* ===================== EFEITOS DE DATAS ESPECIAIS (Fase 161, 24/12/2026) =====================
    Pedido do Bruno: "efeito de neve no app, ele sumirá em 26/12… flocos caindo e a neve se acumula sob os cards…
