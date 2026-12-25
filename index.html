@@ -207,7 +207,7 @@ button,select,input{font-family:inherit;}
 .m-graf svg{display:block;width:100%;height:auto;overflow:visible;}
 .m-graf .m-hit{position:absolute;top:8%;height:80%;border:0;padding:0;background:transparent;cursor:pointer;}
 .m-tip{position:absolute;width:108px;padding:6px 10px;border-radius:10px;background:var(--tipBg);color:var(--tipTx);display:flex;flex-direction:column;gap:1px;pointer-events:none;box-shadow:0 3px 0 var(--tipLip);}
-.m-tip span{font-size:11px;line-height:14px;color:var(--tipSub);}
+.m-tip span{font-size:12px;line-height:15px;color:var(--tipSub);}
 .m-tip b{font-size:15px;line-height:18px;}
 .m-tip.m-tipP{width:auto;min-width:110px;white-space:nowrap;z-index:5;}
 .m-graf .m-hit[data-tip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
@@ -222,12 +222,26 @@ button,select,input{font-family:inherit;}
 .m-cols{position:relative;display:flex;align-items:flex-end;gap:6px;height:116px;margin-top:6px;}
 .m-cols > button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;border:0;padding:0;background:transparent;color:var(--tx3);cursor:pointer;}
 .m-cols > button.on{color:var(--tx);}
-.m-cols > button em{font-style:normal;font-size:10px;line-height:12px;font-weight:700;white-space:nowrap;}
+.m-cols > button em{position:relative;z-index:1;font-style:normal;font-size:12px;line-height:14px;font-weight:700;white-space:nowrap;
+  text-shadow:0 0 2px var(--surf),1px 1px 0 var(--surf),-1px -1px 0 var(--surf),1px -1px 0 var(--surf),-1px 1px 0 var(--surf),2px 0 0 var(--surf),-2px 0 0 var(--surf);}   /* contorno: a linha da média não risca o número */
+/* rótulos que não cabem lado a lado (mRotCls): os que ficam sobem para a faixa livre do topo; m-rt1 some com a letra maior, m-rt2 só aparece no computador, m-rt3 nunca */
+.m-cols.faixa > button em,#appM:not([data-fonte="1"]) .m-cols:is(.faixa1,.faixa2) > button em{position:absolute;top:0;left:50%;transform:translateX(-50%);}
+.m-cols.faixa > button em.m-al-i,#appM:not([data-fonte="1"]) .m-cols:is(.faixa1,.faixa2) > button em.m-al-i{left:0;transform:none;}
+.m-cols.faixa > button em.m-al-f,#appM:not([data-fonte="1"]) .m-cols:is(.faixa1,.faixa2) > button em.m-al-f{left:auto;right:0;transform:none;}
+@media (max-width:1199px){   /* faixa2: no computador largo cabem todos e cada um volta para cima da sua barra */
+  .m-cols.faixa2 > button em{position:absolute;top:0;left:50%;transform:translateX(-50%);}
+  .m-cols.faixa2 > button em.m-al-i{left:0;transform:none;}
+  .m-cols.faixa2 > button em.m-al-f{left:auto;right:0;transform:none;}
+}
+.m-rt2,.m-rt3,#appM[data-fonte="2"] .m-rt1,#appM[data-fonte="3"] .m-rt1{visibility:hidden;}
+@media (min-width:1200px){ #appM[data-fonte="1"] .m-cols .m-rt2{visibility:visible;} }
+@media (min-width:900px){ #appM[data-fonte="1"] .m-graf .m-rt2{visibility:visible;} .m-graf svg text{font-size:12.5px;} }
 .m-cols > button i{display:block;width:100%;max-width:46px;border-radius:6px 6px 0 0;opacity:.5;}
 .m-cols > button.on i{opacity:1;}
 .m-cols .m-linha{position:absolute;left:0;right:0;border-top:2px dashed var(--tx3);pointer-events:none;}
 .m-cols-lb{display:flex;gap:6px;}
-.m-cols-lb span{flex:1;min-width:0;text-align:center;font-size:10px;line-height:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;}
+.m-cols-lb span{flex:1;min-width:0;display:flex;justify-content:center;font-size:12px;line-height:14px;color:var(--tx3);white-space:nowrap;}
+.m-cols-lb span.m-al-i{justify-content:flex-start;} .m-cols-lb span.m-al-f{justify-content:flex-end;}
 .m-cols-lb span.on{color:var(--tx);font-weight:700;}
 .m-rows{display:flex;flex-direction:column;padding:4px 12px;border-radius:14px;background:var(--inset);}
 .m-rows > div{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px;line-height:18px;border-top:1px solid var(--bd);}
@@ -255,11 +269,13 @@ button,select,input{font-family:inherit;}
 .m-blocos i{display:block;height:22px;border-radius:7px;}
 .m-dias{display:flex;align-items:flex-end;gap:2px;height:80px;}
 .m-dias i{flex:1;min-width:3px;max-width:24px;border-radius:3px 3px 0 0;background:#FE5000;box-shadow:inset 0 -3px 0 #C83812;}
-.m-dias.rotulos{height:110px;padding-top:16px;}
-.m-dias.rotulos.vert{height:120px;padding-top:28px;}
+.m-dias.rotulos{height:112px;padding-top:18px;}
+.m-dias.rotulos.vert{height:126px;padding-top:34px;}
 .m-dias i{position:relative;}
-.m-dias i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;font-style:normal;font-size:10px;line-height:12px;font-weight:700;color:var(--tx2);white-space:nowrap;pointer-events:none;}
-.m-dias.vert i em{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:9.5px;line-height:10px;}
+.m-dias i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;font-style:normal;font-size:12px;line-height:14px;font-weight:700;color:var(--tx2);white-space:nowrap;pointer-events:none;}
+.m-dias.vert i em{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);line-height:12px;}
+/* letra maior (zoom 1,2): 10,2 px já dão 12,2 na tela, e assim as 20 barras e os milhares não se encostam */
+#appM[data-fonte="3"] .m-dias.vert i em,#appM[data-fonte="3"] .m-cols-rol .m-cols > button em{font-size:10.2px;line-height:10.5px;}
 /* recompensas (Bruno, 18/11/2026): sequência, modo elétrico (raios/choque), calendário e medalhas */
 .m-seq{position:relative;gap:12px;}
 .m-seq-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
@@ -647,11 +663,11 @@ button,select,input{font-family:inherit;}
 .m-nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .m-nav.n5 button{font-size:10px;letter-spacing:-.1px;}
 /* andamento: legenda de linhas e dias roláveis */
-.m-leg-l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;line-height:15px;color:var(--tx3);}
+.m-leg-l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;line-height:16px;color:var(--tx3);}
 .m-leg-l span{display:inline-flex;align-items:center;gap:6px;}
 .m-leg-l i{display:inline-block;width:18px;height:0;}
 .m-cols-rol{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px);mask-image:linear-gradient(90deg,transparent 0,#000 16px);}
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5px);mask-image:linear-gradient(90deg,transparent 0,#000 5px);}
 .m-cols-rol::-webkit-scrollbar{display:none;}
 .m-cols > button{position:relative;}
 .m-cols > button s{position:absolute;left:10%;right:10%;height:0;border-top:3px solid var(--tx);border-radius:2px;pointer-events:none;opacity:.85;}
@@ -1618,6 +1634,12 @@ button,select,input{font-family:inherit;}
 .m-menu-av b{font-size:14px;line-height:18px;} .m-menu-av small{font-size:12px;line-height:16px;color:var(--tx3);}
 .m-menu-avisos .m-sub{margin:4px 6px;font-size:12px;line-height:16px;}
 .m-menu-rod{margin-top:auto;padding:18px 10px 0;font-size:11px;line-height:16px;color:var(--tx3);text-align:center;}
+/* efeitos de datas no ☰: nome e apoio em duas linhas (o apoio quebra, não corta) */
+.m-menu-fs{min-height:56px;padding-top:6px;padding-bottom:6px;}
+.m-menu-fs .m-menu-tx{display:flex;flex-direction:column;gap:1px;white-space:normal;}
+.m-menu-fs .m-menu-tx b{font-size:15px;line-height:19px;}
+.m-menu-fs .m-menu-tx small{line-height:15px;}
+.m-menu-fs:focus-visible,.m-meu-chave:focus-visible{outline:2px solid #FE5000;outline-offset:-2px;}
 /* interruptor (Modo noturno, avisos, som) */
 .m-chave{position:relative;width:46px;height:28px;flex:0 0 46px;border-radius:14px;background:var(--track);box-shadow:inset 0 2px 0 rgba(0,0,0,.18);transition:background .2s;}
 /* bolinha (::after) e o lábio dela (::before): do tamanho do trilho por dentro (40×22), mostrados por um recorte redondo. Assim ela
@@ -4271,10 +4293,45 @@ const mBarra = (w, fill, metaW, fina) => `<span class="m-barra${fina ? ' fina' :
 const mBdg = (txt, cor, forma) => `<span class="m-bdg${String(txt).length > 2 ? ' p' : ''}${forma ? ' ' + forma : ''}" style="background:${cor};box-shadow:0 3px 0 ${mLip(cor)};color:${mInk(cor)}">${esc(txt)}</span>`;
 const iniciais = n => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
 
+/* letras dos gráficos: nenhuma abaixo de 12 px reais no celular (o SVG de 326 encolhe até 0,91 em tela de 360) */
+const M_FT = 13.5;
+/* quais rótulos cabem sem encostar um no outro, na ordem: os já escolhidos (o.ja), o selecionado, o último, o primeiro e os demais.
+   Conta pura: n colunas iguais em o.L, com vão o.vao; cada letra vale o.cpx (7,2 px em 12 px) mais a folga entre rótulos.
+   o.al[i]: 'i' começa na borda esquerda da coluna, 'f' termina na borda direita, vazio = no meio. Devolve os índices em ordem. */
+function mRotulos(txts, o){
+  const n = txts.length, vao = o.vao || 0, b = (o.L - vao * (n - 1)) / n, cpx = o.cpx || 7.2, folga = numOk(o.folga) ? o.folga : 3, al = o.al || [];
+  const cx = i => { const w = String(txts[i]).length * cpx, x = i * (b + vao); return al[i] === 'i' ? [x, x + w] : al[i] === 'f' ? [x + b - w, x + b] : [x + b / 2 - w / 2, x + b / 2 + w / 2]; };
+  const ok = [];
+  (o.ja || []).concat([o.sel, n - 1, 0], txts.map((t, i) => i)).forEach(i => {
+    if (!(i >= 0 && i < n) || ok.includes(i)) return;
+    const c = cx(i); if (ok.every(j => { const d = cx(j); return c[0] >= d[1] + folga || d[0] >= c[1] + folga; })) ok.push(i); });
+  return ok.sort((p, q) => p - q);
+}
+/* classe de cada rótulo de uma fileira de colunas do card: '' sempre à vista · m-rt1 some com a letra maior · m-rt2 só em tela
+   larga · m-rt3 não cabe (o valor continua no toque e no aria-label). al = ponta alinhada para dentro. */
+function mRotCls(txts, sel, vao){
+  const n = txts.length, L0 = 240, b = (L0 - vao * (n - 1)) / n;   // 240 = card em tela de 360 com a letra maior; 294 = letra normal; 400 = computador a partir de 1200
+  const al = txts.map((t, i) => { const w = String(t).length * 7.2, c = i * (b + vao) + b / 2; return c - w / 2 < -4 ? 'i' : (c + w / 2 > L0 + 4 ? 'f' : ''); });   // até 4 px para fora cabem na margem do card
+  const o = { sel, vao, al }, a = mRotulos(txts, Object.assign({ L:L0 }, o)), m = mRotulos(txts, Object.assign({ L:294, ja:a }, o)), g = mRotulos(txts, Object.assign({ L:400, ja:m }, o));
+  return { cls: txts.map((t, i) => (a.includes(i) ? '' : m.includes(i) ? 'm-rt1' : g.includes(i) ? 'm-rt2' : 'm-rt3') + (al[i] ? ' m-al-' + al[i] : '')),
+    faixa: m.length < n ? (g.length < n ? ' faixa' : ' faixa2') : (a.length < n ? ' faixa1' : '') };
+}
+/* balão do ponto escolhido (108 px): não sai do gráfico e, se fosse cair sobre o rótulo z = [x0, x1, y0, y1], vai para baixo do ponto */
+function mTipPos(x, y, W, H, z){
+  const c = mTipCaixa(x, y, W), bate = z && mTipBate(c, z);
+  return `left:clamp(0px,calc(${(x / W * 100).toFixed(2)}% - 54px),calc(100% - 108px));top:${((bate ? y + 14 : c[2]) / H * 100).toFixed(2)}%`;
+}
+const mTipCaixa = (x, y, W) => { const l = Math.max(0, Math.min(W - 146, x - 73)), t = y - 62 >= 0 ? y - 62 : y + 14; return [l, l + 146, t, t + 62]; };
+const mTipBate = (c, z) => c[0] < z[1] && z[0] < c[1] && c[2] < z[3] && z[2] < c[3];
+
 /* rosca com lábio e brilho (mesma construção do anexo) */
 function mDonut(fatias, o){
   const r = o.r || 46, C = 2 * Math.PI * r, sw = o.sw || 16, gap = o.gap === undefined ? 1.5 : o.gap;
   const temSel = fatias.some(f => f.on === true);
+  // subtítulo com 12 px reais; se não couber no furo da rosca, quebra em duas linhas no primeiro espaço
+  const kp = (o.px || 130) / 120, fsS = Math.max(10, 12.2 / kp), rI = r - (temSel ? sw + 4 : sw) / 2, sub = String(o.sub || ''), corte = sub.indexOf(' ');
+  const duas = corte > 0 && sub.length * 6.1 > 2 * Math.sqrt(Math.max(0, rI * rI - 361)) * kp - 4;
+  const linS = duas ? [sub.slice(0, corte), sub.slice(corte + 1)] : (sub ? [sub] : []);
   let cum = 0, lip = '', cor = '', hl = '';
   fatias.forEach(f => {
     const len = C * Math.max(0, Math.min(1, f.frac || 0));
@@ -4290,8 +4347,8 @@ function mDonut(fatias, o){
   return `<svg role="img" aria-label="${esc(o.aria || '')}" width="${o.px || 130}" height="${o.px || 130}" viewBox="0 0 120 120">` +
     (M3D ? `<circle cx="60" cy="60" r="${r}" fill="none" style="stroke:var(--lip)" stroke-width="${sw}" transform="translate(0 4)"/>${lip}` : '') +
     `<circle cx="60" cy="60" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="${sw}"/>${cor}${hl}` +
-    `<text x="60" y="${o.sub ? 60 : 67}" text-anchor="middle" font-size="${o.fs || 21}" font-weight="700" style="fill:var(--tx)">${esc(o.centro || '')}</text>` +
-    (o.sub ? `<text x="60" y="76" text-anchor="middle" font-size="10" style="fill:var(--tx2)">${esc(o.sub)}</text>` : '') + `</svg>`;
+    `<text x="60" y="${duas ? 56 : (o.sub ? 60 : 67)}" text-anchor="middle" font-size="${(o.fs || 21) - (duas && String(o.centro || '').length > 8 ? 1.5 : 0)}" font-weight="700" style="fill:var(--tx)">${esc(o.centro || '')}</text>` +
+    linS.map((t, i) => `<text x="60" y="${duas ? 70 + i * 12.5 : 76}" text-anchor="middle" font-size="${fsS.toFixed(2)}" style="fill:var(--tx2)">${esc(t)}</text>`).join('') + `</svg>`;
 }
 /* linha com área, referência (meta ou teto), ponto escolhido, balão e áreas de toque */
 function mLinha(o){
@@ -4304,25 +4361,28 @@ function mLinha(o){
   const line = todos.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
   const area = line + `L${todos[todos.length - 1][0].toFixed(1)} ${yB}L${todos[0][0].toFixed(1)} ${yB}Z`;
   const s = Math.max(0, Math.min(numOk(o.sel) ? o.sel : P.length - 1, P.length - 1)), sp = P[s];
-  let ref = '', marca = '';
+  let ref = '', refT = '', marca = '', zona = null;   // zona = o rótulo da referência, para o balão não cair em cima
   if (o.ref && o.ref.tipo === 'h'){
-    const y = Y(o.ref.v).toFixed(1);
-    ref = `<line x1="0" x2="${W}" y1="${y}" y2="${y}" style="stroke:var(--tx2)" stroke-width="1" stroke-dasharray="4 4"/><text class="rot" x="4" y="${y > yT + 14 ? y - 6 : +y + 14}" font-size="11" font-weight="700" style="fill:var(--tx2)">${esc(o.ref.txt)}</text>`;
+    const y = Y(o.ref.v).toFixed(1), yr = y > yT + 14 ? y - 6 : +y + 16, wr = String(o.ref.txt).length * 8.2;
+    const dir = mTipBate(mTipCaixa(sp[0], sp[1], W), [4, 4 + wr, yr - 12, yr + 4]);   // balão em cima do rótulo: ele vai para a outra ponta
+    ref = `<line x1="0" x2="${W}" y1="${y}" y2="${y}" style="stroke:var(--tx2)" stroke-width="1" stroke-dasharray="4 4"/>`;
+    refT = `<text class="rot" x="${dir ? W - 4 : 4}" y="${yr}"${dir ? ' text-anchor="end"' : ''} font-size="${M_FT}" font-weight="700" style="fill:var(--tx2)">${esc(o.ref.txt)}</text>`;
     marca = `<line x1="${sp[0].toFixed(1)}" x2="${sp[0].toFixed(1)}" y1="18" y2="${yB}" style="stroke:var(--tx2)" stroke-width="1" stroke-opacity=".5"/>`;
   } else if (o.ref && o.ref.tipo === 'diag'){
-    ref = `<line x1="${x0}" y1="${Y(o.ref.v0).toFixed(1)}" x2="${x1}" y2="${Y(o.ref.v1).toFixed(1)}" style="stroke:var(--tx3)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="rot" x="${x1}" y="14" text-anchor="end" font-size="11" font-weight="700" style="fill:var(--tx2)">${esc(o.ref.txt)}</text>`;
+    ref = `<line x1="${x0}" y1="${Y(o.ref.v0).toFixed(1)}" x2="${x1}" y2="${Y(o.ref.v1).toFixed(1)}" style="stroke:var(--tx3)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    refT = `<text class="rot" x="${x1}" y="14" text-anchor="end" font-size="${M_FT}" font-weight="700" style="fill:var(--tx2)">${esc(o.ref.txt)}</text>`;
+    zona = [x1 - String(o.ref.txt).length * 8.2, x1, 2, 18];
     const yt = Y(o.ref.v0 + (o.ref.v1 - o.ref.v0) * o.pts[s].x), corF = sp[1] >= yt ? 'var(--good)' : 'var(--bad)';
     marca = `<line x1="${sp[0].toFixed(1)}" x2="${sp[0].toFixed(1)}" y1="${yt.toFixed(1)}" y2="${sp[1].toFixed(1)}" style="stroke:${corF}" stroke-width="3"/><line x1="${(sp[0] - 6).toFixed(1)}" x2="${(sp[0] + 6).toFixed(1)}" y1="${yt.toFixed(1)}" y2="${yt.toFixed(1)}" style="stroke:${corF}" stroke-width="3"/>`;
   }
   const svg = `<svg role="img" aria-label="${esc(o.aria || '')}" viewBox="0 0 ${W} ${H}"><line x1="${x0}" x2="${x1}" y1="${yB}" y2="${yB}" style="stroke:var(--bd)" stroke-width="1.5"/>` +
     `<path d="${area}" fill="#FE5000" fill-opacity=".14"/>${ref}${marca}` +
     (M3D ? `<path d="${line}" fill="none" stroke="#C83812" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 4)"/>` : '') +
-    `<path d="${line}" fill="none" stroke="#FE5000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<path d="${line}" fill="none" stroke="#FE5000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${refT}` +
     (M3D ? `<circle cx="${sp[0].toFixed(1)}" cy="${(sp[1] + 3.5).toFixed(1)}" r="6.5" fill="#C83812"/>` : '') +
     `<circle cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="6.5" fill="#FE5000" style="stroke:var(--surf)" stroke-width="3"/>` +
-    `<text x="4" y="${H - 6}" font-size="11" style="fill:var(--tx3)">${esc(o.ini || '')}</text><text x="${W - 4}" y="${H - 6}" text-anchor="end" font-size="11" style="fill:var(--tx3)">${esc(o.fim || '')}</text></svg>`;
-  const tl = Math.max(0, Math.min(W - 110, sp[0] - 55)), tt = sp[1] - 62 >= 0 ? sp[1] - 62 : sp[1] + 14;
-  const tip = `<div class="m-tip" aria-hidden="true" style="left:${(tl / W * 100).toFixed(2)}%;top:${(tt / H * 100).toFixed(2)}%"><span>${esc(o.pts[s].curto)}</span><b>${esc(o.pts[s].val)}</b></div>`;
+    `<text x="4" y="${H - 6}" font-size="${M_FT}" style="fill:var(--tx3)">${esc(o.ini || '')}</text><text x="${W - 4}" y="${H - 6}" text-anchor="end" font-size="${M_FT}" style="fill:var(--tx3)">${esc(o.fim || '')}</text></svg>`;
+  const tip = `<div class="m-tip" aria-hidden="true" style="${mTipPos(sp[0], sp[1], W, H, zona)}"><span>${esc(o.pts[s].curto)}</span><b>${esc(o.pts[s].val)}</b></div>`;
   const hits = P.map((p, i) => { const l = i ? (P[i - 1][0] + p[0]) / 2 : 0, rr = i < P.length - 1 ? (p[0] + P[i + 1][0]) / 2 : W;
     return `<button type="button" class="m-hit" data-acao="pick" data-grupo="${o.grupo}" data-i="${i}" aria-pressed="${i === s}" aria-label="${esc(o.pts[i].curto + ': ' + o.pts[i].val)}" style="left:${(l / W * 100).toFixed(2)}%;width:${((rr - l) / W * 100).toFixed(2)}%"></button>`; }).join('');
   return `<div class="m-graf">${svg}${tip}${hits}</div>`;
@@ -4331,18 +4391,18 @@ function mLinha(o){
 function mColunas(itens, o){
   const mx = Math.max(1e-9, o.ref || 0, ...itens.map(x => Math.abs(x.v)));
   const s = numOk(o.sel) ? Math.min(o.sel, itens.length - 1) : itens.length - 1;
-  const alt = 116 - 18;
-  return `<div class="m-cols">${numOk(o.ref) && o.ref > 0 ? `<div class="m-linha" aria-hidden="true" style="bottom:${(o.ref / mx * alt).toFixed(1)}px"></div>` : ''}` +
+  const alt = 116 - 18, rv = mRotCls(itens.map(x => x.txt), s, 6), rl = mRotCls(itens.map(x => x.lb), s, 6);
+  return `<div class="m-cols${rv.faixa}">${numOk(o.ref) && o.ref > 0 ? `<div class="m-linha" aria-hidden="true" style="bottom:${(o.ref / mx * alt).toFixed(1)}px"></div>` : ''}` +
     itens.map((x, i) => `<button type="button" data-acao="pick" data-grupo="${o.grupo}" data-i="${i}" aria-pressed="${i === s}" aria-label="${esc(x.aria || (x.lb + ': ' + x.txt))}" class="${i === s ? 'on' : ''}">` +
-      `<em>${esc(x.txt)}</em><i style="height:${Math.max(3, Math.abs(x.v) / mx * alt).toFixed(1)}px;background:${x.cor || '#FE5000'}${M3D ? ';box-shadow:inset 0 -4px 0 ' + mLip(x.cor || '#FE5000') : ''}"></i></button>`).join('') + `</div>` +
-    `<div class="m-cols-lb">${itens.map((x, i) => `<span class="${i === s ? 'on' : ''}">${esc(x.lb)}</span>`).join('')}</div>`;
+      `<em class="${rv.cls[i]}">${esc(x.txt)}</em><i style="height:${Math.max(3, Math.abs(x.v) / mx * alt).toFixed(1)}px;background:${x.cor || '#FE5000'}${M3D ? ';box-shadow:inset 0 -4px 0 ' + mLip(x.cor || '#FE5000') : ''}"></i></button>`).join('') + `</div>` +
+    `<div class="m-cols-lb">${itens.map((x, i) => `<span class="${((i === s ? 'on ' : '') + rl.cls[i]).trim()}">${esc(x.lb)}</span>`).join('')}</div>`;
 }
 
-/* colunas roláveis: todas as barras, 7 à vista; o traço (s) marca a referência de cada barra */
+/* colunas roláveis: todas as barras, 6 à vista (7 não cabem com letra de 12 px); o traço (s) marca a referência de cada barra */
 function mColunasRol(itens, o){
   const mx = Math.max(1e-9, ...itens.map(x => Math.max(Math.abs(x.v), numOk(x.ref) ? x.ref : 0)));
   const s = numOk(o.sel) ? Math.min(o.sel, itens.length - 1) : itens.length - 1, alt = 116 - 18;
-  const larg = Math.max(100, itens.length / 7 * 100);
+  const larg = Math.max(100, itens.length / 6 * 100);
   return `<div class="m-cols-rol" data-rol="${esc(o.rol)}"><div style="width:${larg.toFixed(2)}%">` +
     `<div class="m-cols">${itens.map((x, i) => `<button type="button" data-acao="pick" data-grupo="${o.grupo}" data-i="${i}" aria-pressed="${i === s}" aria-label="${esc(x.aria || (x.lb + ': ' + x.txt))}" class="${i === s ? 'on' : ''}">` +
       `<em>${esc(x.txt)}</em><i style="height:${Math.max(3, Math.abs(x.v) / mx * alt).toFixed(1)}px;background:${x.cor || '#FE5000'}${M3D ? ';box-shadow:inset 0 -4px 0 ' + mLip(x.cor || '#FE5000') : ''}"></i>` +
@@ -4394,7 +4454,7 @@ function mAndInfo(k){
 }
 /* gráfico do avanço acumulado: real × curva planejada × média dos ciclos anteriores (eixo = calendário do ciclo) */
 function mCurva(I){
-  const c = I.c, W = 326, H = 172, x0 = 4, x1 = 322, yT = 16, yB = H - 24;
+  const c = I.c, W = 326, H = 172, x0 = 4, x1 = 322, yT = 20, yB = H - 24;
   const t0 = Date.parse(c.ini), t1 = Date.parse(c.fim) + 864e5;
   const X = t => x0 + Math.max(0, Math.min(1, (t - t0) / (t1 - t0))) * (x1 - x0), Y = v => yB - Math.max(0, Math.min(100, v)) / 100 * (yB - yT);
   const caminho = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
@@ -4414,7 +4474,7 @@ function mCurva(I){
   const area = caminho(real) + `L${ult[0].toFixed(1)} ${yB}L${x0} ${yB}Z`;
   const svg = `<svg role="img" aria-label="Avanço acumulado do ciclo: real ${p1(I.real)}" viewBox="0 0 ${W} ${H}">` +
     `<line x1="${x0}" x2="${x1}" y1="${yB}" y2="${yB}" style="stroke:var(--bd)" stroke-width="1.5"/><line x1="${x0}" x2="${x1}" y1="${yT}" y2="${yT}" style="stroke:var(--bd)" stroke-width="1" stroke-dasharray="2 4"/>` +
-    `<text class="rot" x="${x0}" y="${yT - 4}" font-size="10" style="fill:var(--tx3)">100%</text>` +
+    `<text class="rot" x="${x0}" y="${yT - 4}" font-size="${M_FT}" style="fill:var(--tx3)">100%</text>` +
     `<path d="${area}" fill="#FE5000" fill-opacity=".14"/>` +
     (hp ? `<path d="${caminho(hp)}" fill="none" style="stroke:var(--tx3)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>` : '') +
     (cv ? `<path d="${caminho(cv)}" fill="none" style="stroke:var(--tx)" stroke-width="2" stroke-dasharray="6 4"/>` : '') +
@@ -4422,9 +4482,8 @@ function mCurva(I){
     `<path d="${caminho(real)}" fill="none" stroke="#FE5000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` +
     (M3D ? `<circle cx="${ult[0].toFixed(1)}" cy="${(Y(ult[1]) + 3.5).toFixed(1)}" r="6.5" fill="#C83812"/>` : '') +
     `<circle cx="${ult[0].toFixed(1)}" cy="${Y(ult[1]).toFixed(1)}" r="6.5" fill="#FE5000" style="stroke:var(--surf)" stroke-width="3"/>` +
-    `<text x="${x0}" y="${H - 6}" font-size="11" style="fill:var(--tx3)">${fData(c.ini).slice(0, 5)}</text><text x="${W - 4}" y="${H - 6}" text-anchor="end" font-size="11" style="fill:var(--tx3)">${fData(c.fim).slice(0, 5)}</text></svg>`;
-  const tl = Math.max(0, Math.min(W - 110, ult[0] - 55)), ty = Y(ult[1]), tt = ty - 62 >= 0 ? ty - 62 : ty + 14;
-  const tip = `<div class="m-tip" aria-hidden="true" style="left:${(tl / W * 100).toFixed(2)}%;top:${(tt / H * 100).toFixed(2)}%"><span>${I.ult ? 'até ' + fData(I.ult).slice(0, 5) : 'real'}</span><b>${p1(I.real)}</b></div>`;
+    `<text x="${x0}" y="${H - 6}" font-size="${M_FT}" style="fill:var(--tx3)">${fData(c.ini).slice(0, 5)}</text><text x="${W - 4}" y="${H - 6}" text-anchor="end" font-size="${M_FT}" style="fill:var(--tx3)">${fData(c.fim).slice(0, 5)}</text></svg>`;
+  const tip = `<div class="m-tip" aria-hidden="true" style="${mTipPos(ult[0], Y(ult[1]), W, H, [x0, x0 + 40, 4, 20])}"><span>${I.ult ? 'até ' + fData(I.ult).slice(0, 5) : 'real'}</span><b>${p1(I.real)}</b></div>`;
   const leg = `<div class="m-leg-l"><span><i style="border-top:3px solid #FE5000"></i>Real</span>` + (cv ? `<span><i style="border-top:2px dashed var(--tx)"></i>Curva planejada</span>` : '') +
     (hp ? `<span><i style="border-top:2px dotted var(--tx3)"></i>Ciclos anteriores</span>` : '') + `</div>`;
   return `<div class="m-graf">${svg}${tip}</div>${leg}`;
@@ -4693,15 +4752,19 @@ function celPerdas(){
   const sP = numOk(CEL.sel.pqa) ? Math.min(CEL.sel.pqa, pts.length - 1) : pts.length - 1;
   const ultI = meses.length ? M_MESES.indexOf(meses[meses.length - 1].mes) : -1;
   const tetoProp = teto * (ultI + 1) / 12, dentro = ytd <= tetoProp;
+  // dentro hoje, mas o que falta efetivar leva o ano acima do teto: aviso amarelo (a folga de 1e-9 só ignora o resto da conta com vírgula)
+  const estoura = teto > 0 && dentro && !!D.aEfetivar && D.aEfetivar.total > 0 && numOk(k.totalCD) && k.totalCD > teto * (1 + 1e-9);
+  const pctCD = estoura ? Math.round(k.totalCD / teto * 100) : 0, pctTx = pctCD > 100 ? pctCD + '%' : 'pouco acima de 100%';
   const pSel = pts[sP];
   h += `<div class="m-card" style="gap:8px"><div class="m-lado"><div class="m-icl">${mIct('down', 'bad')}<span>Perdas no ano</span></div>` +
-    (teto ? mChip(dentro ? 'Dentro do teto' : 'Acima do teto', dentro ? 'good' : 'bad') : '') + `</div>` +
+    (teto ? mChip(estoura ? 'Dentro hoje' : (dentro ? 'Dentro do teto' : 'Acima do teto'), estoura ? 'warn' : (dentro ? 'good' : 'bad')) : '') + `</div>` +
     `<div class="m-big"><b>${pqR(ytd, 0)}</b>${teto ? `<span>${pqSoPct() ? 'do teto do ano' : 'de ' + rsMil(teto, 0)}</span>` : ''}</div>` +
     (pts.length ? mLinha({ pts, lo:0, hi:Math.max(teto, ac, 1) * 1.06, zero:true, sel:sP, grupo:'pqa', ini:'jan', fim:'dez', H:176,
       ref: teto ? { tipo:'diag', v0:0, v1:teto, txt:'teto ' + pqR(teto, 0) } : null, aria:'Perdas acumuladas no ano e a linha do teto proporcional' }) : '') +
     (pSel ? `<div class="m-stats borda c4" style="--c:4">${mStat(pSel.curto.replace('até ', 'Até '), pqK(pSel.v))}${mStat('No mês', pqK(pSel.mes.total || 0), 'bad-t')}` +
       `${mStat('Teto', teto ? pqK(teto) : '—')}${mStat(teto - pSel.v >= 0 ? 'Folga' : 'Acima', teto ? pqK(Math.abs(teto - pSel.v)) : '—', teto - pSel.v >= 0 ? 'good-t' : 'bad-t')}</div>` : '') +
-    (D.aEfetivar && D.aEfetivar.total > 0 && numOk(k.totalCD) ? (pqSoPct() ? `<div class="m-inset">Com o que falta efetivar: <b class="${k.totalCD > teto ? 'bad-t' : ''}">${teto ? Math.round(k.totalCD / teto * 100) + '% do teto' : '—'}</b></div>` :
+    (estoura ? `<div class="m-inset">Dentro do teto hoje, mas com o que falta efetivar ${pqSoPct() ? `passa: <b class="bad-t">${pctTx}</b> do teto` : `(${pqR(D.aEfetivar.total)}) passa: <b class="bad-t" style="white-space:nowrap">${pqR(k.totalCD)}</b>, ${pctTx} do teto`}</div>` :
+    D.aEfetivar && D.aEfetivar.total > 0 && numOk(k.totalCD) ? (pqSoPct() ? `<div class="m-inset">Com o que falta efetivar: <b class="${k.totalCD > teto ? 'bad-t' : ''}">${teto ? Math.round(k.totalCD / teto * 100) + '% do teto' : '—'}</b></div>` :
       `<div class="m-inset">Com o que falta efetivar (${pqR(D.aEfetivar.total)}): <b class="${k.totalCD > teto ? 'bad-t' : ''}">${pqR(k.totalCD)}</b>${teto ? ' · ' + Math.round(k.totalCD / teto * 100) + '% do teto' : ''}</div>`) : '') +
     `</div>`;
   // 2. tiles
@@ -4885,19 +4948,21 @@ function mPareto(D){
   // tocar fora das colunas (ou de novo na escolhida) volta para o acumulado
   const sP = numOk(CEL.sel.pqp) && CEL.sel.pqp >= 0 ? Math.min(CEL.sel.pqp, it.length - 1) : -1, xs = sP >= 0 ? it[sP] : null;
   const totAv = it.reduce((t, x) => t + x.av, 0), totVe = it.reduce((t, x) => t + x.ve, 0);
-  const W = 326, H = 200, x0 = 6, x1 = 300, yT = 18, yB = H - 24, bw = (x1 - x0) / it.length, mx = Math.max(...it.map(val)) * 1.12;
+  const W = 326, H = 200, x0 = 6, x1 = 292, yT = 18, yB = H - 24, bw = (x1 - x0) / it.length, mx = Math.max(...it.map(val)) * 1.12;
   const Y = v => yB - v / mx * (yB - yT), Yp = p => yB - p / 100 * (yB - yT), cx = i => x0 + (i + .5) * bw;
   const CV = '#A83248', CA = '#FEBD01';
+  // meses que cabem: no celular (letra M_FT) e os que só cabem no computador (letra 12,5, ver app.css)
+  const nm = it.map(x => x.nome), rC = mRotulos(nm, { L:x1 - x0, sel:sP, cpx:8.1, folga:1 }), rG = mRotulos(nm, { L:x1 - x0, sel:sP, cpx:7.5, folga:1, ja:rC });
   const seg2 = (x, y1, y2, cor, op) => y2 - y1 < .5 ? '' : `<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${(bw * .66).toFixed(1)}" height="${(y2 - y1).toFixed(1)}" rx="3" fill="${cor}" opacity="${op}"/>` +
     (M3D ? `<rect x="${x.toFixed(1)}" y="${Math.max(y1, y2 - 3.5).toFixed(1)}" width="${(bw * .66).toFixed(1)}" height="${Math.min(3.5, y2 - y1).toFixed(1)}" fill="${mLip(cor)}" opacity="${op}"/>` : '');
   let barras = '';
   it.forEach((x, i) => { const bx = x0 + i * bw + bw * .17, op = sP < 0 || i === sP ? 1 : .55;
     if (modo === 'ambos'){ barras += seg2(bx, Y(x.av), yB, CA, op) + seg2(bx, Y(x.av + x.ve), Y(x.av), CV, op); }
     else barras += seg2(bx, Y(val(x)), yB, modo === 'avaria' ? CA : CV, op);
-    barras += `<text x="${cx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" style="fill:${sP < 0 || i === sP ? 'var(--tx)' : 'var(--tx3)'}">${esc(x.nome.toLowerCase())}</text>`; });
+    barras += `<text class="${rC.includes(i) ? '' : (rG.includes(i) ? 'm-rt2' : 'm-rt3')}" x="${cx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="${M_FT}" style="fill:${sP < 0 || i === sP ? 'var(--tx)' : 'var(--tx3)'}">${esc(x.nome.toLowerCase())}</text>`; });
   const lin = it.map((x, i) => (i ? 'L' : 'M') + cx(i).toFixed(1) + ' ' + Yp(x.cum).toFixed(1)).join('');
   const svg = `<svg role="img" aria-label="Pareto da quebra por mês" viewBox="0 0 ${W} ${H}"><line x1="${x0}" x2="${x1}" y1="${yB}" y2="${yB}" style="stroke:var(--bd)" stroke-width="1.5"/>` + barras +
-    `<line x1="${x0}" x2="${x1}" y1="${Yp(80).toFixed(1)}" y2="${Yp(80).toFixed(1)}" style="stroke:var(--tx3)" stroke-width="1" stroke-dasharray="4 4"/><text class="rot" x="${W - 2}" y="${(Yp(80) + 4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" style="fill:var(--tx2)">80%</text>` +
+    `<line x1="${x0}" x2="${x1}" y1="${Yp(80).toFixed(1)}" y2="${Yp(80).toFixed(1)}" style="stroke:var(--tx3)" stroke-width="1" stroke-dasharray="4 4"/><text class="rot" x="${W - 2}" y="${(Yp(80) + 5).toFixed(1)}" text-anchor="end" font-size="${M_FT}" font-weight="700" style="fill:var(--tx2)">80%</text>` +
     (M3D ? `<path d="${lin}" fill="none" stroke="#C83812" stroke-width="3" stroke-linejoin="round" transform="translate(0 3)"/>` : '') +
     `<path d="${lin}" fill="none" stroke="#FE5000" stroke-width="2.5" stroke-linejoin="round"/>` +
     it.map((x, i) => `<circle cx="${cx(i).toFixed(1)}" cy="${Yp(x.cum).toFixed(1)}" r="${i === sP ? 5 : 3.5}" fill="#FE5000" style="stroke:var(--surf)" stroke-width="2"/>`).join('') + `</svg>`;
@@ -5053,7 +5118,7 @@ function celAnd(){
         (I.curva ? mStat('Curva' + (numOk(I.curva.sem) ? ' · sem. ' + I.curva.sem : ''), numOk(I.curva.meta) ? p1(I.curva.meta) : '—') : '') +
         (numOk(I.hist) ? mStat('Anteriores · dia ' + I.D, p1(I.hist)) : '') + `</div></div>`;
   }
-  // posições fechadas por dia útil: todos os dias do ciclo, 7 à vista, último dia na tela, arrasta para ver os anteriores
+  // posições fechadas por dia útil: todos os dias do ciclo, 6 à vista, último dia na tela, arrasta para ver os anteriores
   const todos = (c.dias || []).map((d, i) => ({ d, i })).filter(x => x.d && x.d[0]);
   if (todos.length){
     const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], SEML = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -6622,7 +6687,7 @@ function mTutPassos(){
       'O número grande é o total do ano até o último mês' + (pqSoPct() ? ', em % do teto do ano.' : '.'),
       'A linha laranja acumula mês a mês. A diagonal é o <b>teto</b> do ano repartido pelos meses: abaixo dela, "Dentro do teto".',
       'Toque num ponto da linha para ver o mês: o acumulado, o do mês e quanto ainda cabe no teto (folga).',
-      '"Com o que falta efetivar" soma as baixas que ainda vão ser lançadas.']) }));
+      '"Com o que falta efetivar" soma as baixas que ainda vão ser lançadas. Se com elas o ano passar do teto, o aviso fica amarelo: "Dentro hoje".']) }));
     passos.push(sp({ ir:v, prep:pq('geral'), alvo:sel(v, '.m-tiles'), t:'Os cards do NET Geral', txt:ul([
       '<b>Net Geral do mês</b>: a meta é ficar perto de zero. Dentro = até 35% da maior média mensal; Atenção = até 150%; Crítico = acima.',
       '<b>Acuracidade de peças</b> e <b>Andamento do ciclo</b>, contra a meta.',
@@ -9266,6 +9331,9 @@ function mMenuCorpo(){
   if (aberto) h += `<div class="m-menu-avisos">` + (avisos.length ? avisos.map(a => `<button type="button" class="m-menu-av press" ${a.at}>${a.ic}<span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span>${M_CHEV_R}</button>`).join('')
     : `<p class="m-sub">Nenhuma notificação agora. Escolha quais avisos receber em Meu perfil.</p>`) + `</div>`;
   h += it(`data-acao="tema" role="switch" aria-checked="${CEL.tema === 'escuro' ? 'true' : 'false'}"`, icm('moon', 'currentColor', 22), 'Modo noturno', `<i class="m-chave${CEL.tema === 'escuro' ? ' on' : ''}" aria-hidden="true"></i>`);
+  // efeitos de datas: a mesma chave (e a mesma preferência) do Meu perfil
+  if (typeof fsLigado === 'function'){ const on = fsLigado();
+    h += it(`data-acao="pref" data-pref="festas" role="switch" aria-checked="${on}"`, icm('sun', 'currentColor', 22), '<b>Efeitos de datas</b><small>neve, fogos, enfeites e sons</small>', `<i class="m-chave${on ? ' on' : ''}" aria-hidden="true"></i>`, 'm-menu-fs'); }
   const fo = mFonte();
   h += `<div class="m-menu-it m-menu-fonte"><span class="m-menu-fonte-ic" aria-hidden="true">Aa</span><span class="m-menu-tx">Tamanho da letra</span>` +
     `<span class="m-fonte-seg" role="group" aria-label="Tamanho da letra">${M_FONTES.map(([v, t], k) =>
@@ -9298,7 +9366,7 @@ function celMenuFecha(){
 // e segue o caminho normal (ir para o menu, Treino 5S, tutorial, sair…); tema e notificações ficam com ela aberta.
 const M_MENU_FICA = new Set(['tema', 'avisos', 'menu', 'fonte']);
 function celMenuAcao(a, b){
-  if (b.closest('#mMenu') && !M_MENU_FICA.has(a)) celMenuFecha();
+  if (b.closest('#mMenu') && !M_MENU_FICA.has(a) && !(a === 'pref' && b.dataset.pref === 'festas')) celMenuFecha();   // a chave dos efeitos de datas deixa a gaveta aberta
   if (a === 'menu'){ celMenu(); return true; }
   if (a === 'menuFecha') return true;
   if (a === 'fonte'){ mFonteAplicar(b.dataset.v); return true; }
@@ -14016,14 +14084,22 @@ function fsInicia(){
 /* ---------- Meu perfil ---------- */
 // a chave e, só para o Mestre (fora do teste de perfil), a lista "Ver um efeito"; chave = a função do menu.js que monta uma chave
 function fsLinhaPerfil(chave){
-  let h = chave('festas', fsLigado(), 'Efeitos de datas especiais', 'Neve, fogos e datas comemorativas na tela') +
-    chave('festaRaio', fsRaioLigado(), 'Relâmpagos do Halloween', 'Piscam a tela inteira de vez em quando. Desligue se incomodar') +
-    chave('festaTrovao', fsTrovaoLigado(), 'Som do trovão', 'No Halloween toca sozinho, junto dos relâmpagos');
+  const on = fsLigado();
+  let h = chave('festas', on, 'Efeitos de datas especiais', 'Neve, fogos, enfeites e sons') +
+    (on ? chave('festaRaio', fsRaioLigado(), 'Relâmpagos do Halloween', 'Piscam a tela inteira de vez em quando. Desligue se incomodar') +
+      chave('festaTrovao', fsTrovaoLigado(), 'Som do trovão', 'No Halloween toca sozinho, junto dos relâmpagos') : '');   // desligado: as duas somem (a escolha delas fica guardada)
   if (S.sessao && S.sessao.perfil === 'mestre' && !S.simulando) h += `<span class="m-meu-lb">Ver um efeito</span><div class="fs-ver">${Object.keys(FS_NOMES).map(k => `<button type="button" class="m-btn2 press" data-acao="pref" data-pref="festaVer" data-v="${k}">${FS_NOMES[k]}</button>`).join('')}</div>` +
     `<span class="m-sub">Mostra por 30 segundos, só para você.${FS_ANIV_LDM ? '' : ' O aniversário LDM ainda está sem data: por enquanto só aparece aqui.'}</span>`;
   return h;
 }
-function fsPrefMuda(){ const v = !fsLigado(); mPrefGrava(p => { p.festas = v; }); if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true); fsAtualiza(); }
+// a mesma preferência serve a chave do Meu perfil e a do ☰; desligar para tudo na hora (som, desenho, enfeites e prévia)
+function fsPrefMuda(){ const v = !fsLigado(); mPrefGrava(p => { p.festas = v; });
+  if (!v){ clearTimeout(FS.previaTm); FS.previa = ''; if (FS.calaSom) FS.calaSom(); }
+  const foco = document.activeElement, onde = foco && foco.getAttribute && foco.getAttribute('data-pref') === 'festas' ? (foco.closest('#mMenu') ? '#mMenu' : '#mPop') : '';
+  if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true);
+  if (typeof celMenuRefaz === 'function' && document.getElementById('mMenu')) celMenuRefaz();
+  if (onde){ const b = document.querySelector(onde + ' [data-pref="festas"]'); if (b) try { b.focus({ preventScroll:true }); } catch(e){} }   // refazer a tela não tira o foco de quem usa teclado
+  fsAtualiza(); if (v && FS.id === 'halloween') fsSomLibera(); }
 // só o relâmpago (o resto do Halloween continua)
 function fsRaioMuda(){ const v = !fsRaioLigado(); mPrefGrava(p => { p.festaRaio = v; }); if (!v && FS.calaSom) FS.calaSom(); if (typeof mMeuAberto === 'function' && mMeuAberto()) celMeuPerfil(true); }
 // só o som do trovão
