@@ -5663,7 +5663,7 @@ function mMedNoAno(y){
 }
 function mMedAnos(){
   if (!S.eu) return '';
-  const atual = mAnoMed(), anos = S.full && S.anos && S.anos.length ? S.anos.map(Number).sort((a, b) => b - a) : [atual];
+  const atual = mAnoMed(), anos = S.full && S.anos && S.anos.length ? anoLista().sort((a, b) => b - a) : [atual];
   return `<div class="m-card m-anos-med" style="gap:10px">${mTitulo('Medalhas por exercício')}<div class="m-anos-bts">` +
     anos.map(y => { const [n, t] = mMedNoAno(y); return `<button type="button" class="m-btn2 press${y === atual ? ' on' : ''}" data-acao="medAno" data-ano="${y}" aria-pressed="${y === atual}">${y} · ${n} de ${t}</button>`; }).join('') +
     `</div><span class="m-sub">A cada exercício as medalhas recomeçam e você pode ganhar todas de novo. As do Treino 5S continuam.</span></div>`;
@@ -6389,13 +6389,21 @@ function celAdmSec(v){
 }
 
 /* ================= montagem, navegação e eventos ================= */
+// exercício vigente ainda sem dados (virada do ano, 30/12/2026): as telas que são do ano mostram isto no lugar dos números
+function celAnoVazio(){
+  const ant = Math.max(...S.anos.map(Number));
+  return `<div class="m-card m-ano-vazio" style="gap:14px;align-items:center;text-align:center;padding:26px 18px">${mAnoIcone(56)}<h2 style="font-size:22px;line-height:28px;margin:0">Exercício ${esc(S.ano)}</h2>` +
+    `<span class="m-sub">Ainda não há contagens de ${esc(S.ano)}. Os números aparecem aqui na primeira atualização com dados do ano.</span>` +
+    `<button type="button" class="m-btn2 press" data-acao="medAno" data-ano="${ant}">Ver ${ant}</button></div>`;
+}
+const mDoAno = fn => () => anoSemDados(S.ano) ? celAnoVazio() : fn();
 const M_PG = () => ({
   perdas: { t:'NET Geral', ic:'down', fn:celPerdas },
-  dash: { t:'Acuracidade', ic:'target', fn:celDash },
-  and: { t:'Andamento', ic:'pie', fn:celAnd },
-  prod: { t: S.sessao.perfil === 'colaborador' ? 'Minha prod.' : 'Ranking', ic: S.sessao.perfil === 'colaborador' ? 'gauge' : 'trophy', fn:celProd },
-  rank: { t:'Ranking', ic:'trophy', fn: () => celRanking() },   // Espectador (19/11/2026)
-  liga: { t:'Liga', ic:'trophy', fn:celLiga },
+  dash: { t:'Acuracidade', ic:'target', fn:mDoAno(celDash) },
+  and: { t:'Andamento', ic:'pie', fn:mDoAno(celAnd) },
+  prod: { t: S.sessao.perfil === 'colaborador' ? 'Minha prod.' : 'Ranking', ic: S.sessao.perfil === 'colaborador' ? 'gauge' : 'trophy', fn:mDoAno(celProd) },
+  rank: { t:'Ranking', ic:'trophy', fn:mDoAno(() => celRanking()) },   // Espectador (19/11/2026)
+  liga: { t:'Liga', ic:'trophy', fn:mDoAno(celLiga) },
   conq: { t:'Conquistas', ic:'medal', fn:celConq },
   equipe: { t:'Admin', ic:'chave', fn:celEquipe },
 });
@@ -7571,6 +7579,9 @@ const t5sXpSeq = run => Math.max(0, Math.min(T5S_XP_SEQ, (run || 0) - 1));
 const T5S_COMBO = [[15, 4], [10, 3], [5, 2]];
 function t5sMult(cmb){ for (const [n, m] of T5S_COMBO) if ((cmb || 0) >= n) return m; return 1; }   // nível da sequência (1 a 4), só visual
 const t5sMultNome = m => ({ 2:'5', 3:'10', 4:'15' }[m] || '');   // acertos seguidos que abrem o nível
+/* comemoração com a tela de raios (Bruno, 30/12/2026: "após os 20 acertos seguidos apareça de 10 em 10"): aos 5, 10 e 15 (sobe de
+   nível), e depois aos 20, 30, 40… sem mudar o nível nem o XP */
+const t5sComemora = (cmb, antes) => cmb > antes && (t5sMult(cmb) > t5sMult(antes) || (cmb >= 20 && cmb % 10 === 0));
 const t5sProxBonus = cmb => T5S_COMBO.slice().reverse().find(([n]) => (cmb || 0) < n) || null;   // [acertos, nível] do próximo nível
 /* Aula repetida (Bruno, 26/11/2026: "se uma aula nova dá 30 XP, repetir a aula dá 5 XP, por 3 vezes; repetir mais que isso
    não dá pontos… repetir as aulas não dá direito à sequência de acertos"). A repetição vale 5 XP fixos nas 3 primeiras vezes
@@ -8040,7 +8051,7 @@ function t5sResposta(ok, titulo, explic){
   const L = CEL.t5s, x = L && L.ex[L.k]; if (!x || x.respondido) return; x.respondido = true; x.ok = ok;
   // o acerto soma na sequência e o erro zera; aula repetida: a sequência fica parada (26/11/2026)
   // Duolingo (23/12/2026): o que foi errado volta no fim da aula até acertar; essa volta não conta acerto, erro nem sequência
-  const mAntes = t5sMult(L.cmb), cmbAntes = L.cmb || 0, rep = !!L.rep, volta = !!x.volta;
+  const cmbAntes = L.cmb || 0, rep = !!L.rep, volta = !!x.volta;
   if (ok) L.prontos = (L.prontos || 0) + 1;
   else L.ex.push(t5sVolta(L.puro));
   if (volta){ /* só treino */ }
@@ -8061,11 +8072,11 @@ function t5sResposta(ok, titulo, explic){
     `</div><button type="button" class="m-btn press" data-acao="t5sCont">Continuar</button></div>`;
   const b = rod && rod.querySelector('[data-acao="t5sCont"]'); if (b && b.focus) try { b.focus({ preventScroll:true }); } catch(e){}
   // subiu de nível: a tela para com o mecânico da Loja do Mecânico, raios, trovões e a fanfarra (treino5s_ferr.js)
-  if (ok && !rep && !volta && mAgora > mAntes){
+  if (ok && !rep && !volta && t5sComemora(L.cmb, cmbAntes)){
     if (typeof t5sTempestade === 'function') t5sTempestade(mAgora, L.cmb, b);
     else { const box = $('m5s');
       if (box){ const up = document.createElement('div'); up.className = 't5s-up t' + (mAgora - 1); up.setAttribute('role', 'status');
-        up.innerHTML = `${t5sMultNome(mAgora)} SEGUIDOS!<small>${L.cmb} acertos sem errar</small>`;
+        up.innerHTML = `${L.cmb} SEGUIDOS!<small>${L.cmb} acertos sem errar</small>`;
         box.appendChild(up); setTimeout(() => up.remove(), 1900); t5sSom('magia'); } } }
 }
 function t5sOp(i){
@@ -8982,7 +8993,7 @@ function t5sSomTmp(n, T){
 }
 function t5sTempestade(mult, cmb, foco){
   const box = $('m5s'); if (!box) return;
-  const n = Math.max(1, Math.min(3, mult - 1)), T = T5S_TMP[n], nome = t5sMultNome(mult);
+  const n = Math.max(1, Math.min(3, mult - 1)), T = T5S_TMP[n], nome = cmb >= 20 ? String(cmb) : t5sMultNome(mult);
   t5sTmpFecha(true);
   const el = document.createElement('div');
   el.className = 't5s-tmp n' + n; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', nome + ' acertos seguidos!');
@@ -9589,7 +9600,7 @@ function mAvatarEu(cls){
 function mMenuCorpo(){
   const ses = S.sessao || {}, nome = String(ses.nome || '').trim(), pref = mPref();
   const aberto = !!CEL.menuAvisos, avisos = aberto && CEL.menuAvisosL ? CEL.menuAvisosL : mAvisos(), n = avisos.reduce((s, a) => s + a.n, 0);
-  const anos = (S.anos || []).map(Number);
+  const anos = anoLista();
   const it = (attrs, ic, txt, extra, cls) => `<button type="button" class="m-menu-it press${cls ? ' ' + cls : ''}" ${attrs}>${ic}<span class="m-menu-tx">${txt}</span>${extra || ''}</button>`;
   const num = k => k ? `<span class="m-menu-n">${k > 9 ? '9+' : k}</span>` : '';
   let h = `<div class="m-menu-cab"><button type="button" class="m-menu-eu press" data-acao="meuPerfil" aria-label="Meu perfil">${mAvatarEu()}` +
@@ -10012,6 +10023,49 @@ document.addEventListener('change', e => {
   if (t.id === 'mMeuFoto') mFotoEscolhida(t);
   else if (t.dataset && t.dataset.prefSel === 'inicio') mPrefGrava(p => { p.inicio = t.value; });
 });
+/* ===== filtro de ano (Bruno, 18/11/2026) =====
+   O site traz o ano mais novo "por cima" e os outros anos em porAno (agg, todos e o pacote de cada colaborador).
+   Trocar o ano monta a visão do ano (o que não muda por ano, como a NET Geral e a planta, vem do pacote principal) e remonta o app. */
+function anoVisao(base, y){ return base && base.porAno && base.porAno[y] ? Object.assign({}, base, base.porAno[y]) : anoSemDados(y) ? anoVazio(base) : base; }
+/* Exercício vigente (Bruno, 30/12/2026: "o exercício selecionado seja correspondente ao ano vigente"): o app abre no ano da
+   data do aparelho. Quando o ano vira e ainda não há publicação com dados dele, a visão é vazia (o que é do ano some; NET
+   Geral, planta, banco e a lista de pessoas continuam) e os anos anteriores seguem na lista. Só vale o ano seguinte ao mais
+   novo do pacote: relógio do aparelho muito errado fica no ano dos dados. */
+const anoSemDados = y => !!(S.anos && S.anos.length && +y && !S.anos.map(Number).includes(+y));
+function anoInicial(agg){
+  const novo = +(agg && agg.ano) || null, hoje = new Date().getFullYear(); if (!novo) return (agg && agg.ano) || null;
+  return hoje === novo + 1 || (agg.anos || []).map(Number).includes(hoje) ? hoje : novo;
+}
+// anos para escolher: os que têm dados e o vigente
+const anoLista = () => { const L = (S.anos || []).map(Number), v = L.length && S.full ? anoInicial(S.full.agg) : null; return v && !L.includes(v) ? L.concat(v).sort((a, b) => a - b) : L; };
+function anoVazio(base){
+  if (!base) return base;
+  const semAno = p => p && Object.assign({}, p, { ciclos:{}, geral:null, equipe:{}, comos:{}, rank:null, liga:null });
+  if (base.geradoEm) return Object.assign({}, base, { ciclos:{}, cicloAtual:null, mensal:[], perfis:{}, liga:null, equipeProd:{}, recomp: base.recomp ? Object.assign({}, base.recomp, { du:{} }) : base.recomp });
+  if (base.pessoas) return Object.assign({}, base, { pessoas: Object.fromEntries(Object.entries(base.pessoas).map(([k, p]) => [k, semAno(p)])), liga:null, rankTodos:{}, valAcc:{} });
+  return semAno(base);
+}
+function anoPreparar(){
+  S.full = { agg:S.agg, todos:S.todos, eu:S.eu }; S.anos = (S.agg && S.agg.anos) || []; S.ano = S.anoAuto = anoInicial(S.agg);
+  if (S.ano && S.ano !== +S.agg.ano){ S.agg = anoVisao(S.agg, S.ano); S.todos = anoVisao(S.todos, S.ano); S.eu = anoVisao(S.eu, S.ano); }
+}
+// app aberto na virada do ano: ao voltar para a tela, quem está no ano vigente passa para o novo
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !S.full || !S.sessao) return;
+  const y = anoInicial(S.full.agg), era = S.anoAuto; if (!y || y === era) return;
+  S.anoAuto = y; if (+S.ano === era) trocarAnoApp(y);
+});
+function trocarAnoApp(y){
+  const F = S.full; y = +y; if (!F || !y || y === +S.ano) return;
+  S.ano = y;
+  const pg = typeof CEL !== 'undefined' ? CEL.abas[CEL.pg] : null;
+  const todos = anoVisao(F.todos, y), eu = anoVisao(F.eu, y);
+  S.agg = anoVisao(F.agg, y);
+  if (S.real){ S.real.todos = todos; S.real.eu = eu; }
+  if (S.simulando){ const sm = S.simulando; simularPerfil(sm.perfil, sm.pid); }   // sm.perfil já é 'conferente' no teste do Conferente
+  else { S.todos = todos; S.eu = eu; S.cicloProd = 'geral'; S.cicloEq = 'geral'; montarApp(false); }
+  if (pg && typeof celIr === 'function' && CEL.abas.includes(pg)) celIr(pg);
+}
 /* ===================== FOLGAS (Fase 131, Bruno, 11/12/2026) =====================
    "quero que o colaborador possa entrar no seu perfil e agendar suas folgas de direito … todas essas solicitações devem cair
    para mim aprovar … no meu perfil de gestor quero uma lista de datas com folgas agendadas … em cores em escala de verde a
@@ -11120,7 +11174,7 @@ function envPoe(F, p){
     F = F || Object.assign({}, ENV.base, { agg: Object.assign({}, ENV.base.agg) });
     const era = g.agg.cicloAtual, anos = (F.agg.anos || []).map(Number);
     S.full = F; S.anos = F.agg.anos || []; ENV.ap = p ? { id:p.id, quando:p.quando, ate:p.ate } : null;
-    if (+S.ano === +g.full.agg.ano || !anos.includes(+S.ano)) S.ano = F.agg.ano || null;   // quem olha outro ano continua nele
+    const vig = anoInicial(F.agg); if (+S.ano === +S.anoAuto || !anos.includes(+S.ano)) S.ano = vig; S.anoAuto = vig;   // quem olha outro ano continua nele
     S.agg = anoVisao(F.agg, S.ano); S.todos = anoVisao(F.todos, S.ano); S.eu = anoVisao(F.eu, S.ano); poe();
     if (typeof lnAplica === 'function') lnAplica();
     const C = S.agg.ciclos, ks = Object.keys(C), ksA = ks.filter(k => C[k].and), novo = C[S.agg.cicloAtual] ? S.agg.cicloAtual : ks[ks.length - 1];
